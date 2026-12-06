@@ -981,7 +981,7 @@ try {
     }
     g.position.set(x, 0, z); scene.add(g);
   }
-  plant(7.6, 5.4); plant(7.6, -3); plant(-6.3, -2.6); plant(-6.3, 3.8);
+  plant(7.6, 5.4); plant(7.6, -3); plant(-6.3, -2.6); plant(-4.4, 5.4);   // (was at -6.3,3.8 — the bar island lives there now)
 
   // water cooler
   const cooler = new THREE.Group();
@@ -1241,7 +1241,7 @@ try {
     }
     poster("posters/am.png",           -5.0, 2.6, 301/300);   // Arctic Monkeys — AM
     poster("posters/innerspeaker.png", -3.6, 2.6, 1);         // Tame Impala — Innerspeaker
-    poster("posters/isthisit.png",      3.6, 3.0, 370/277);   // The Strokes — Is This It
+    poster("posters/isthisit.png",      1.5, 2.6, 370/277);   // The Strokes — Is This It (moved clear of the kitchen)
     // framed wall vinyl above the turntable console
     function wallVinyl(labelColor, z){
       const frame = box(.05, .68, .68, 0x15151A); frame.position.set(wx - .02, 2.7, z); scene.add(frame);
@@ -1462,6 +1462,39 @@ try {
       new THREE.MeshStandardMaterial({ color:0xFFE8B0, emissive:0xFFD98A, emissiveIntensity:1 }));
     bulb.position.set(-7.5, 3.42, pz); scene.add(bulb);
   });
+
+  // ---------- breakfast bar in front of the kitchen — sit here for drinks ----------
+  (function barCounter(){
+    const island = box(.55, .95, 1.7, 0xF5F3EE); island.position.set(-6.3, .475, 4.0); island.castShadow = true; scene.add(island);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(.68, .08, 1.85),
+      new THREE.MeshStandardMaterial({ map: marbleTex(), roughness:.25 }));
+    top.position.set(-6.3, 1.0, 4.0); scene.add(top);
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(.7, .035, 1.88), mat(0xB08D57, {metalness:.7, roughness:.3}));
+    edge.position.set(-6.3, .945, 4.0); scene.add(edge);
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 1.5, 8), mat(0xB08D57, {metalness:.7, roughness:.3}));
+    rail.rotation.x = Math.PI/2; rail.position.set(-5.95, .28, 4.0); scene.add(rail);
+    // things on the bar: shaker, glasses, snack bowl
+    const shaker = new THREE.Mesh(new THREE.CylinderGeometry(.05, .07, .2, 10), mat(0xC8CCD2, {metalness:.8, roughness:.25}));
+    shaker.position.set(-6.3, 1.14, 3.45); scene.add(shaker);
+    [[-6.32, 4.15], [-6.28, 4.42]].forEach(([gx, gz]) => {
+      const gl = new THREE.Mesh(new THREE.CylinderGeometry(.035, .045, .11, 8),
+        new THREE.MeshStandardMaterial({ color:0xDDEBF7, transparent:true, opacity:.4, roughness:.1 }));
+      gl.position.set(gx, 1.1, gz); scene.add(gl);
+    });
+    const bowl = new THREE.Mesh(new THREE.SphereGeometry(.1, 10, 6, 0, Math.PI*2, 0, Math.PI/2), mat(0x35506B));
+    bowl.rotation.x = Math.PI; bowl.position.set(-6.3, 1.08, 4.6); scene.add(bowl);
+    // brass bar stools
+    [3.55, 4.0, 4.45].forEach(sz => {
+      const st = new THREE.Group();
+      const seatP = new THREE.Mesh(new THREE.CylinderGeometry(.19, .17, .07, 14), mat(0x2C2C2A));
+      seatP.position.y = .55; seatP.castShadow = true; st.add(seatP);
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .5, 8), mat(0xB08D57, {metalness:.7, roughness:.3}));
+      ped.position.y = .27; st.add(ped);
+      const baseP = new THREE.Mesh(new THREE.CylinderGeometry(.17, .19, .04, 14), mat(0xB08D57, {metalness:.7, roughness:.3}));
+      baseP.position.y = .02; st.add(baseP);
+      st.position.set(-5.5, 0, sz); scene.add(st);
+    });
+  })();
 
   // pendant lamps over the meeting rug
   [[-0.7, -0.1], [0.5, 0.9], [1.7, -0.1]].forEach(([px, pz]) => {
@@ -1887,6 +1920,10 @@ try {
     });
   }
   TEAM.forEach((m,i) => minifig(m,i));
+  chars.forEach(c => {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(.04, .033, .09, 8), mat(0xF5F3EE));
+    cup.position.set(.3, .84, .18); cup.visible = false; c.g.add(cup); c.cup = cup;
+  });
 
   // ---------- movement ----------
   const SPOTS = {
@@ -1896,6 +1933,15 @@ try {
     vinyl:{x:-7.0, z:-1.0},
     chill:{x:6.1, z:3.0}    // cozy city-view corner
   };
+  // sit-down spots: bar stools, sofa seats, armchair — crew sits here on break
+  const SEATS = [
+    {x:-5.5, z:3.55, face:-Math.PI/2,        approach:{x:-4.85, z:3.55}, drink:true},
+    {x:-5.5, z:4.0,  face:-Math.PI/2,        approach:{x:-4.85, z:4.0},  drink:true},
+    {x:-5.5, z:4.45, face:-Math.PI/2,        approach:{x:-4.85, z:4.45}, drink:true},
+    {x:7.05, z:2.55, face:Math.PI/2,         approach:{x:6.0,  z:2.55},  drink:true},
+    {x:7.05, z:3.45, face:Math.PI/2,         approach:{x:6.0,  z:3.45},  drink:true},
+    {x:7.0,  z:1.35, face:-Math.PI/2 + .35,  approach:{x:6.2,  z:1.35},  drink:true}
+  ];
   // ---------- furniture collision ----------
   const OBSTACLES = [
     {x:-2.5, z:-2.6, hw:3.05, hd:.75},   // team bench pod
@@ -1915,7 +1961,7 @@ try {
     {x:7.6, z:5.4, hw:.45, hd:.45},      // plants
     {x:7.6, z:-3, hw:.45, hd:.45},
     {x:-6.3, z:-2.6, hw:.45, hd:.45},
-    {x:-6.3, z:3.8, hw:.45, hd:.45},
+    {x:-4.4, z:5.4, hw:.45, hd:.45},
     {x:-8.35, z:-8.75, hw:.1, hd:.55},   // restroom stall dividers
     {x:-7.0, z:-8.75, hw:.1, hd:.55},
     {x:-5.65, z:-8.75, hw:.1, hd:.55},
@@ -1935,7 +1981,9 @@ try {
   // a standing spot next to a teammate's desk where the boss can inspect
   function pickVisitSpot(mtc){
     // mtc is a char wrapper; sitPos lives on it (and on mtc.m) — fall back safely
-    const sp = (mtc && (mtc.sitPos || (mtc.m && mtc.m.sitPos) || mtc.desk)) || {x: 0, z: 0};
+    const atDesk = mtc && mtc.state === "work";
+    const sp = atDesk ? (mtc.sitPos || (mtc.m && mtc.m.sitPos) || mtc.desk)
+                      : {x: mtc ? mtc.g.position.x : 0, z: mtc ? mtc.g.position.z : 0};
     const cands = [
       {x: sp.x + 1.35, z: sp.z},
       {x: sp.x - 1.35, z: sp.z},
@@ -2050,7 +2098,8 @@ try {
       ch.legR.rotation.x = -1.2*s - Math.sin(t*1.1)*.03*s;
       ch.shinL.rotation.x = 1.28*s;
       ch.shinR.rotation.x = 1.28*s;
-      const ty = Math.sin(t*7) * .12;
+      const grooveDesk = AUDIO.ctx && AUDIO.song && AUDIO.song.style === "groove";
+      const ty = Math.sin(t*(grooveDesk ? 9 : 7)) * (grooveDesk ? .17 : .12);
       ch.armL.rotation.x = -.5*s + ty*.4*s;
       ch.armR.rotation.x = -.5*s - ty*.4*s;
       if(t > ch.workUntil){
@@ -2060,7 +2109,7 @@ try {
             ch.workUntil = t + 3;   // wait for the room to finish talking
           } else {
             bossActive = true;
-            const freeT = BOTTLENECK_TARGETS.filter(id => !charsById[id].resting);
+            const freeT = BOTTLENECK_TARGETS.filter(id => !charsById[id].resting && !charsById[id].seatHold);
             if(!freeT.length){ ch.workUntil = t + 6; return; }
             const mt = freeT[Math.floor(Math.random()*freeT.length)];
             const mtc = charsById[mt];
@@ -2075,9 +2124,11 @@ try {
             });
           }
         } else {
-          // purposeful break — restroom run, or a spot break (vinyl session pulls half the room to the music corner)
-          if(!isBoss && Math.random() < .22){
+          // purposeful break — restroom run, sit at the bar/couch, or a standing spot
+          if(!isBoss && Math.random() < .18){
             restroomTrip(ch);
+          } else if(!isBoss && Math.random() < .72){
+            takeSeatBreak(ch);
           } else {
             let spot;
             if(VINYL_ON && Math.random() < .45){
@@ -2093,6 +2144,39 @@ try {
         }
       }
     } else {
+      if(ch.seatHold){
+        // seated break — sip a drink at the bar / chill on the couch; groove bounces if the radio's funky
+        const sh = ch.seatHold;
+        ch.sit += (1 - ch.sit) * Math.min(1, dt*6);
+        const ss = ch.sit;
+        g.position.x += (sh.x - g.position.x) * Math.min(1, dt*5);
+        g.position.z += (sh.z - g.position.z) * Math.min(1, dt*5);
+        let sfdiff = sh.face - g.rotation.y;
+        while(sfdiff > Math.PI) sfdiff -= Math.PI*2;
+        while(sfdiff < -Math.PI) sfdiff += Math.PI*2;
+        g.rotation.y += sfdiff * Math.min(1, dt*4);
+        const groove = AUDIO.ctx && AUDIO.song && AUDIO.song.style === "groove";
+        if(groove){
+          g.position.y = -.06*ss + Math.abs(Math.sin(t*7))*.07*ss;
+          ch.armL.rotation.x = -2.2*ss + Math.sin(t*7)*.5*ss;
+          ch.armR.rotation.x = -2.2*ss - Math.sin(t*7)*.5*ss;
+          g.rotation.z = Math.sin(t*3.5)*.09*ss;
+        } else {
+          g.position.y = -.06*ss + Math.sin(t*2.2)*.012;
+          ch.armL.rotation.x = -.4*ss + Math.sin(t*1.5)*.06*ss;
+          ch.armR.rotation.x = -.4*ss - Math.sin(t*1.5)*.06*ss;
+          g.rotation.z *= .9;
+        }
+        ch.legL.rotation.x = -1.2*ss; ch.legR.rotation.x = -1.2*ss;
+        ch.shinL.rotation.x = 1.28*ss; ch.shinR.rotation.x = 1.28*ss;
+        if(ch.cup) ch.cup.visible = !!ch.drink && !groove;
+        if(t > sh.until){
+          ch.seatHold = null; ch.drink = false;
+          if(ch.cup) ch.cup.visible = false;
+          walkTo(ch, ch.desk, () => { ch.state = "work"; ch.workUntil = clock.elapsedTime + 12 + Math.random()*14; });
+        }
+        return;
+      }
       if(ch.resting){
         // using the restroom — stand here until done, then walk back through the hallway
         ch.sit += (0 - ch.sit) * Math.min(1, dt*6);
@@ -2112,7 +2196,16 @@ try {
       ch.shinL.rotation.x = 1.28*ch.sit; ch.shinR.rotation.x = 1.28*ch.sit;
       g.position.y = -.06*ch.sit;
       // idle weight shift + slow look-around, so nobody stands like a statue
-      g.rotation.z = Math.sin(t*.8 + (ch.seed || 0)) * .022;
+      const grooveNow = AUDIO.ctx && AUDIO.song && AUDIO.song.style === "groove";
+      if(grooveNow && !FREE_MODE){
+        // Jo Soegono is on the radio — free crew dances where they stand
+        g.position.y = -.06*ch.sit + Math.abs(Math.sin(t*6.5))*.06;
+        ch.armL.rotation.x = -1.9 + Math.sin(t*6.5)*.6;
+        ch.armR.rotation.x = -1.9 - Math.sin(t*6.5)*.6;
+        g.rotation.z = Math.sin(t*3.25)*.08;
+      } else {
+        g.rotation.z = Math.sin(t*.8 + (ch.seed || 0)) * .022;
+      }
       if(ch.baseFace !== undefined){
         g.rotation.y = ch.baseFace + Math.sin(t*.45 + (ch.seed || 0)*2) * .3;
       }
@@ -2333,11 +2426,15 @@ try {
     const seated = CONV_THREADS.filter(th => {
       const host = charsById[th[0][1]];
       const visitor = charsById[th[0][0]];
-      return host.state === "work" && visitor.state !== "walk" && !visitor.paused && !visitor.resting;
+      const hostFree = (host.state === "work" || host.state === "roam") && !host.resting;
+      const visitorFree = visitor.state !== "walk" && !visitor.paused && !visitor.resting;
+      return hostFree && visitorFree;
     });
     if(!seated.length){ convCooldown = t + 3; return; }
     const lines = seated[Math.floor(Math.random()*seated.length)];
     conv = { visitorId: lines[0][0], hostId: lines[0][1], lines, phase: "walk" };
+    const leaving = charsById[conv.visitorId];
+    if(leaving.seatHold){ leaving.seatHold = null; leaving.drink = false; if(leaving.cup) leaving.cup.visible = false; }
     const visitor = charsById[conv.visitorId], host = charsById[conv.hostId];
     walkTo(visitor, pickVisitSpot(host), () => {
       // park the visitor beside the host while they chat
@@ -2511,6 +2608,17 @@ try {
       }))));
   }
 
+  // sit-down break: walk to a stool/sofa/armchair, sit, sip, chat, groove if the radio is funky
+  function takeSeatBreak(ch){
+    const seat = SEATS[Math.floor(Math.random()*SEATS.length)];
+    walkTo(ch, seat.approach, () => {
+      ch.seatHold = { x: seat.x, z: seat.z, face: seat.face, until: clock.elapsedTime + 14 + Math.random()*11 };
+      ch.drink = !!seat.drink;
+      if(ch.cup) ch.cup.visible = true;
+      ch.state = "roam"; ch.nextAt = 1e9;
+    });
+  }
+
   // ---------- vinyl hour + always-on lo-fi radio ----------
   // The radio plays automatically (softly) as soon as the browser allows audio —
   // no button, it just happens on the first click/interaction with the page.
@@ -2520,10 +2628,13 @@ try {
   const TT = { spin: false };
   const AUDIO = { ctx:null, master:null, timer:null, step:0, bar:0, nextT:0, idx:0, song:null };
   const SONGS = [
-    { name:"Denim Sky",        bpm:74, bass:45, prog:[[57,60,64],[53,57,60],[50,53,57],[55,59,62]] },
-    { name:"Jakarta Drizzle",  bpm:64, bass:43, prog:[[55,59,62],[52,55,59],[57,60,64],[53,57,60]] },
-    { name:"Rooftop Tape",     bpm:80, bass:41, prog:[[52,55,59],[48,52,55],[55,59,62],[50,54,57]] },
-    { name:"Midnight Kopi",    bpm:70, bass:40, prog:[[52,55,59],[50,53,57],[55,59,62],[48,52,55]] }
+    { name:"Denim Sky",        artist:"ClipHouse Radio", bpm:74,  bass:45, prog:[[57,60,64],[53,57,60],[50,53,57],[55,59,62]], style:"lofi" },
+    { name:"Jakarta Drizzle",  artist:"ClipHouse Radio", bpm:64,  bass:43, prog:[[55,59,62],[52,55,59],[57,60,64],[53,57,60]], style:"lofi" },
+    { name:"Rooftop Tape",     artist:"ClipHouse Radio", bpm:80,  bass:41, prog:[[52,55,59],[48,52,55],[55,59,62],[50,54,57]], style:"lofi" },
+    { name:"Midnight Kopi",    artist:"ClipHouse Radio", bpm:70,  bass:40, prog:[[52,55,59],[50,53,57],[55,59,62],[48,52,55]], style:"lofi" },
+    { name:"Groove Sudirman",  artist:"Jo Soegono",      bpm:108, bass:45, prog:[[50,53,57],[55,58,62],[48,52,55],[53,57,60]], style:"groove" },
+    { name:"Jakarta Funk",     artist:"Jo Soegono",      bpm:112, bass:43, prog:[[52,55,59],[57,60,64],[50,53,57],[55,59,62]], style:"groove" },
+    { name:"Kopi Disco",       artist:"Jo Soegono",      bpm:100, bass:41, prog:[[57,60,64],[53,57,60],[50,53,57],[55,59,62]], style:"groove" }
   ];
   const mtof = n => 440 * Math.pow(2, (n - 69) / 12);
   const RADIO_VOL = .34, SESSION_VOL = .5;
@@ -2567,14 +2678,28 @@ try {
     src.connect(hp); hp.connect(g); g.connect(AUDIO.master);
     src.start(t0);
   }
+  const GROOVE_BASS = [0, null, 0, 3, null, 7, 0, null, 10, null, 0, 12, null, 0, 7, null];
   function scheduleStep(step, t0, spb){
     const bar = Math.floor(step / 16), st = step % 16;
-    const chord = AUDIO.song.prog[bar % AUDIO.song.prog.length];
-    if(st === 0) chord.forEach(n => note(mtof(n), t0, spb*15, "triangle", .045));
-    if(st === 0 || st === 10) note(mtof(AUDIO.song.bass + (st === 10 ? 7 : 0)), t0, spb*6, "sine", .11);
-    if(st === 0 || st === 8) note(85, t0, .18, "sine", .16);
-    if(st % 2 === 0) hat(t0, st % 4 === 0 ? .045 : .02);
-    if(st === 4 || st === 12) hat(t0, .055);
+    const song = AUDIO.song;
+    const chord = song.prog[bar % song.prog.length];
+    if(song.style === "groove"){
+      // Jo Soegono groove: four-on-floor, syncopated funky bass, off-beat stabs
+      if(st % 4 === 0) note(100, t0, .13, "sine", .2);
+      if(st === 4 || st === 12) hat(t0, .075);
+      if(st === 2 || st === 10) hat(t0, .05);
+      if(st % 2 === 0) hat(t0, .028);
+      const bo = GROOVE_BASS[st];
+      if(bo !== null && bo !== undefined) note(mtof(song.bass + bo), t0, spb*1.4, "sawtooth", .09);
+      if(st === 2 || st === 6 || st === 10 || st === 14)
+        chord.forEach(n => note(mtof(n + 12), t0, spb*1.2, "square", .022));
+    } else {
+      if(st === 0) chord.forEach(n => note(mtof(n), t0, spb*15, "triangle", .045));
+      if(st === 0 || st === 10) note(mtof(song.bass + (st === 10 ? 7 : 0)), t0, spb*6, "sine", .11);
+      if(st === 0 || st === 8) note(85, t0, .18, "sine", .16);
+      if(st % 2 === 0) hat(t0, st % 4 === 0 ? .045 : .02);
+      if(st === 4 || st === 12) hat(t0, .055);
+    }
   }
   const songDuration = song => 24 * 16 * (60 / song.bpm / 4);   // 24 bars ≈ 72-90s
   function schedulerTick(){
@@ -2590,6 +2715,7 @@ try {
         A.idx = (A.idx + 1) % SONGS.length;
         A.song = SONGS[A.idx];
         A.step = 0; A.bar = 0;
+        chatNote(`<b style="color:#39D6FF">♪ on air</b> → the room: ${A.song.artist} — ${A.song.name}`);
       }
     }
   }
