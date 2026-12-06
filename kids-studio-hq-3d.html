@@ -2141,7 +2141,7 @@ try {
       ch.legR.rotation.x = -1.2*s - Math.sin(t*1.1)*.03*s;
       ch.shinL.rotation.x = 1.28*s;
       ch.shinR.rotation.x = 1.28*s;
-      const grooveDesk = AUDIO.ctx && AUDIO.song && AUDIO.song.style === "groove";
+      const grooveDesk = nowGroove();
       const ty = Math.sin(t*(grooveDesk ? 9 : 7)) * (grooveDesk ? .17 : .12);
       ch.armL.rotation.x = -.5*s + ty*.4*s;
       ch.armR.rotation.x = -.5*s - ty*.4*s;
@@ -2244,7 +2244,7 @@ try {
       ch.shinL.rotation.x = 1.28*ch.sit; ch.shinR.rotation.x = 1.28*ch.sit;
       g.position.y = -.06*ch.sit;
       // idle weight shift + slow look-around, so nobody stands like a statue
-      const grooveNow = AUDIO.ctx && AUDIO.song && AUDIO.song.style === "groove";
+      const grooveNow = nowGroove();
       if(grooveNow && !FREE_MODE){
         // Jo Soegono is on the radio — free crew dances where they stand
         g.position.y = -.06*ch.sit + Math.abs(Math.sin(t*6.5))*.06;
@@ -2705,18 +2705,24 @@ try {
   const mtof = n => 440 * Math.pow(2, (n - 69) / 12);
   const RADIO_VOL = .34, SESSION_VOL = .5;
   function ensureAudio(){
-    if(AUDIO.ctx){ if(AUDIO.ctx.state === "suspended") AUDIO.ctx.resume(); return; }
-    try{
-      const C = new (window.AudioContext || window.webkitAudioContext)();
-      const master = C.createGain(); master.gain.value = 0;
-      const lp = C.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1100; lp.Q.value = .6;
-      const lfo = C.createOscillator(); lfo.frequency.value = .5;         // tape wobble
-      const lfoG = C.createGain(); lfoG.gain.value = 90;
-      lfo.connect(lfoG); lfoG.connect(lp.frequency); lfo.start();
-      master.connect(lp); lp.connect(C.destination);
-      AUDIO.ctx = C; AUDIO.master = master;
-      startRadio();                                                       // radio starts itself
-    }catch(e){}
+    if(AUDIO.ctx){
+      if(AUDIO.ctx.state === "suspended") AUDIO.ctx.resume();
+    } else {
+      try{
+        const C = new (window.AudioContext || window.webkitAudioContext)();
+        const master = C.createGain(); master.gain.value = 0;
+        const lp = C.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1100; lp.Q.value = .6;
+        const lfo = C.createOscillator(); lfo.frequency.value = .5;         // tape wobble
+        const lfoG = C.createGain(); lfoG.gain.value = 90;
+        lfo.connect(lfoG); lfoG.connect(lp.frequency); lfo.start();
+        master.connect(lp); lp.connect(C.destination);
+        AUDIO.ctx = C; AUDIO.master = master;
+        startRadio();                                                       // fallback radio starts now; YouTube takes over when it loads
+      }catch(e){}
+    }
+    // the real radio needs a user gesture before the browser lets it play
+    YTRADIO.wanted = true;
+    if(YTRADIO.api && !YTRADIO.player) ytStart();
   }
   addEventListener("pointerdown", ensureAudio);
   document.addEventListener("visibilitychange", () => {
@@ -2795,7 +2801,110 @@ try {
   }
   function setRadioVolume(v){
     if(AUDIO.master && AUDIO.ctx) AUDIO.master.gain.setTargetAtTime(v, AUDIO.ctx.currentTime, 1.2);
+    if(YTRADIO.player && YTRADIO.ready && !YTRADIO.stopped){
+      try{ YTRADIO.player.setVolume(Math.round(v * 88)); }catch(e){}
+    }
   }
+
+  // ---------- real radio: actual Jo Soegono + Laufey tracks, streamed from YouTube ----------
+  // The synth radio above is the fallback — the crew hears the real thing when YouTube
+  // is reachable. Vinyl hour always spins a real Jo Soegono record (dance hour).
+  const YT_TRACKS = [
+    { id:"Q6jga4EEK3Q", name:"Sio Nona",          artist:"Jo Soegono", style:"groove" },
+    { id:"tyKu0uZS86Q", name:"Valentine",         artist:"Laufey",     style:"lofi"   },
+    { id:"CBIRJpnes9E", name:"Hujan Deras",       artist:"Jo Soegono", style:"groove" },
+    { id:"lSD_L-xic9o", name:"From The Start",    artist:"Laufey",     style:"lofi"   },
+    { id:"10rAhF704dI", name:"Mati Rasa",         artist:"Jo Soegono", style:"groove" },
+    { id:"DP-QWLV3QTs", name:"Mambo Chacha",      artist:"Jo Soegono", style:"groove" },
+    { id:"Lf3QII_Q8H8", name:"From The Start (Live From Home)", artist:"Laufey", style:"lofi" },
+    { id:"WWQqgUMzyiQ", name:"Awan Abu",          artist:"Jo Soegono", style:"groove" },
+    { id:"O66BK5rqPvg", name:"Kemarin Ia Cinta",  artist:"Jo Soegono", style:"groove" },
+    { id:"yNth3aGL5ho", name:"Valentine (Live at The Symphony)", artist:"Laufey", style:"lofi" }
+  ];
+  const YTRADIO = { api:false, player:null, ready:false, wanted:false, playing:false,
+                    cur:null, idx:0, fails:0, stopped:false };
+  window.onYouTubeIframeAPIReady = () => {
+    YTRADIO.api = true;
+    if(YTRADIO.wanted) ytStart();
+  };
+  function ytStart(){
+    if(YTRADIO.player || YTRADIO.stopped) return;
+    try{
+      const host = document.createElement("div");
+      host.style.cssText = "position:fixed;left:-9999px;top:0;width:320px;height:180px;opacity:.01;pointer-events:none";
+      host.setAttribute("aria-hidden", "true");
+      document.body.appendChild(host);
+      YTRADIO.player = new YT.Player(host, {
+        videoId: YT_TRACKS[0].id,
+        playerVars: { playsinline:1, rel:0 },
+        events: {
+          onReady: e => {
+            YTRADIO.ready = true;
+            try{ e.target.setVolume(Math.round((VINYL_ON ? SESSION_VOL : RADIO_VOL) * 88)); e.target.playVideo(); }catch(err){}
+          },
+          onStateChange: e => {
+            if(e.data === YT.PlayerState.PLAYING){
+              YTRADIO.playing = true; YTRADIO.fails = 0;
+              synthStop();                       // the real stream took over — mute the synth
+              if(YTRADIO.cur)
+                chatNote(`<b style="color:#39D6FF">♪ on air</b> → the room: ${YTRADIO.cur.artist} — ${YTRADIO.cur.name} <span style="opacity:.55">(live from YouTube)</span>`);
+            } else if(e.data === YT.PlayerState.ENDED){
+              YTRADIO.playing = false;
+              YTRADIO.idx = (YTRADIO.idx + 1) % YT_TRACKS.length;
+              ytPlay(YTRADIO.idx);
+            }
+          },
+          onError: () => { YTRADIO.playing = false; ytFail(); }
+        }
+      });
+      // if the stream never comes up, quietly stay on the synth radio
+      setTimeout(() => { if(YTRADIO.wanted && !YTRADIO.playing && !YTRADIO.stopped && YTRADIO.ready) ytFail(); }, 12000);
+    }catch(e){ ytFail(); }
+  }
+  function ytPlay(i){
+    if(!YTRADIO.player || YTRADIO.stopped) return;
+    const tr = YT_TRACKS[i % YT_TRACKS.length];
+    YTRADIO.cur = tr;
+    try{
+      YTRADIO.player.loadVideoById(tr.id);
+      YTRADIO.player.setVolume(Math.round((VINYL_ON ? SESSION_VOL : RADIO_VOL) * 88));
+    }catch(e){ ytFail(); }
+  }
+  function ytFail(){
+    YTRADIO.fails++;
+    if(YTRADIO.fails >= 3){            // YouTube not working here — synth radio carries the room
+      YTRADIO.stopped = true;
+      if(AUDIO.ctx && !AUDIO.timer) startRadio();
+      chatNote(`<b style="color:#39D6FF">♪ on air</b> → the room: stream blocked — synth radio takes over`);
+    } else if(YTRADIO.player && YTRADIO.ready){
+      YTRADIO.idx = (YTRADIO.idx + 1) % YT_TRACKS.length;
+      ytPlay(YTRADIO.idx);
+    }
+  }
+  function synthStop(){
+    if(AUDIO.timer){ clearInterval(AUDIO.timer); AUDIO.timer = null; }
+    if(AUDIO.master && AUDIO.ctx) AUDIO.master.gain.setTargetAtTime(0, AUDIO.ctx.currentTime, .5);
+    AUDIO.song = null;
+  }
+  function nowGroove(){
+    if(YTRADIO.playing && YTRADIO.cur) return YTRADIO.cur.style === "groove";
+    return !!(AUDIO.ctx && AUDIO.song && AUDIO.song.style === "groove");
+  }
+  function playVinylPick(){
+    // vinyl hour is dance hour — the DJ puts on a real Jo Soegono record
+    if(!YTRADIO.player || !YTRADIO.ready || YTRADIO.stopped) return;
+    const js = YT_TRACKS.map((t, i) => ({t, i})).filter(o => o.t.artist === "Jo Soegono");
+    const pick = js[Math.floor(Math.random()*js.length)];
+    YTRADIO.idx = pick.i;
+    ytPlay(pick.i);
+  }
+  (function ytLoad(){
+    const s = document.createElement("script");
+    s.src = "https://www.youtube.com/iframe_api";
+    s.async = true;
+    s.onerror = () => { window.onYouTubeIframeAPIReady = null; };   // offline — synth stays
+    document.head.appendChild(s);
+  })();
 
   const DJ_POOL = ["alex","julian","sigrid","joel","laufey","ian","curtis"];
   const vinylSession = { active:false, nextMark:null, firstDone:false, dj:null, djBack:0, sessionEndsAt:0 };
@@ -2830,6 +2939,7 @@ try {
       dj.state = "roam"; dj.baseFace = Math.PI/2; dj.nextAt = 1e9;   // park at the player
       vinylSession.djBack = now + 7;
       setRadioVolume(SESSION_VOL);                                   // radio swells for the session
+      playVinylPick();                                               // a real Jo Soegono record goes on the platter
       const lines = VINYL_THREADS[Math.floor(Math.random()*VINYL_THREADS.length)];
       thread = lines; lineIdx = 0; nextLineAt = now + .6;
     });
