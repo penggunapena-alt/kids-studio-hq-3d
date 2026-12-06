@@ -159,7 +159,6 @@
   </div>
   <div class="watch"><b id="sim-clock">--:--</b><span id="weather-label">Clear</span><span id="w-extra"></span></div>
   <button class="mode-btn" id="speed-btn" onclick="cycleSpeed()">Time real time</button>
-  <button class="mode-btn" id="music-btn" onclick="toggleMusic()">🔊 Vinyl on</button>
   <nav style="display:flex;gap:6px">
     <a class="mode-btn" href="kids-studio-hq-3d.html" style="text-decoration:none;border-color:#39D6FF;color:#39D6FF;background:#0E2430">🏢 Office</a>
     <a class="mode-btn" href="tasks.html" target="_blank" rel="noopener" style="text-decoration:none;border-color:#39D6FF;color:#39D6FF">📋 Task board</a>
@@ -1176,9 +1175,9 @@ try {
   });
   const plate = new THREE.Mesh(new THREE.CylinderGeometry(.14, .12, .03, 14), mat(0xF5F3EE));
   plate.position.set(7.7, .47, 2.78); scene.add(plate);
-  [[.03, 0x9FC459], [-.03, .02, 0xC45959], [.01, -.03, 0xE8B45A]].forEach(([ox, oz, fc], i) => {
+  [[.03, 0, 0x9FC459], [-.03, .02, 0xC45959], [.01, -.03, 0xE8B45A]].forEach(([ox, oz, fc]) => {
     const bite = new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 8), mat(fc));
-    bite.position.set(7.7 + ox, .5, 2.78 + (oz || 0)); scene.add(bite);
+    bite.position.set(7.7 + ox, .5, 2.78 + oz); scene.add(bite);
   });
   // tan club armchair + two floor cushions for extra seats
   const armchair = new THREE.Group();
@@ -1406,9 +1405,9 @@ try {
   // fruit bowl + pastry dome on the marble
   const fruitBowl = new THREE.Mesh(new THREE.SphereGeometry(.16, 12, 8, 0, Math.PI*2, 0, Math.PI/2), mat(0x35506B));
   fruitBowl.rotation.x = Math.PI; fruitBowl.position.set(-7.75, 1.09, 3.35); scene.add(fruitBowl);
-  [[.06, 0xE8A45A], [-.05, .02, 0xC4594A], [.0, -.05, 0x9FC459]].forEach(([fx, fz, fc], i) => {
+  [[.06, 0, 0xE8A45A], [-.05, .02, 0xC4594A], [0, -.05, 0x9FC459]].forEach(([fx, fz, fc]) => {
     const fr = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 8), mat(fc));
-    fr.position.set(-7.75 + fx, 1.12, 3.35 + (fz || 0)); scene.add(fr);
+    fr.position.set(-7.75 + fx, 1.12, 3.35 + fz); scene.add(fr);
   });
   const cakePlate = new THREE.Mesh(new THREE.CylinderGeometry(.15, .12, .04, 14), mat(0xF5F3EE));
   cakePlate.position.set(-7.72, 1.06, 4.5); scene.add(cakePlate);
@@ -2512,19 +2511,22 @@ try {
       }))));
   }
 
-  // ---------- vinyl hour ----------
-  // Every sim-hour a crew member walks to the turntable, drops the needle and
-  // plays 2-3 lo-fi tracks. While the music is on the room chills: half the
-  // breakers drift to the music corner, seated crew head-nods, platter spins.
+  // ---------- vinyl hour + always-on lo-fi radio ----------
+  // The radio plays automatically (softly) as soon as the browser allows audio —
+  // no button, it just happens on the first click/interaction with the page.
+  // Every sim-hour a crew member still walks to the turntable for a session:
+  // volume swells, platter spins, the room chills, then it eases back down.
   let VINYL_ON = false;
   const TT = { spin: false };
-  const AUDIO = { ctx:null, master:null, on:true, timer:null, step:0, bar:0, nextT:0, song:null };
+  const AUDIO = { ctx:null, master:null, timer:null, step:0, bar:0, nextT:0, idx:0, song:null };
   const SONGS = [
-    { name:"Denim Sky",       bpm:74, bass:45, prog:[[57,60,64],[53,57,60],[50,53,57],[55,59,62]] },
-    { name:"Jakarta Drizzle", bpm:64, bass:43, prog:[[55,59,62],[52,55,59],[57,60,64],[53,57,60]] },
-    { name:"Rooftop Tape",    bpm:80, bass:41, prog:[[52,55,59],[48,52,55],[55,59,62],[50,54,57]] }
+    { name:"Denim Sky",        bpm:74, bass:45, prog:[[57,60,64],[53,57,60],[50,53,57],[55,59,62]] },
+    { name:"Jakarta Drizzle",  bpm:64, bass:43, prog:[[55,59,62],[52,55,59],[57,60,64],[53,57,60]] },
+    { name:"Rooftop Tape",     bpm:80, bass:41, prog:[[52,55,59],[48,52,55],[55,59,62],[50,54,57]] },
+    { name:"Midnight Kopi",    bpm:70, bass:40, prog:[[52,55,59],[50,53,57],[55,59,62],[48,52,55]] }
   ];
   const mtof = n => 440 * Math.pow(2, (n - 69) / 12);
+  const RADIO_VOL = .34, SESSION_VOL = .5;
   function ensureAudio(){
     if(AUDIO.ctx){ if(AUDIO.ctx.state === "suspended") AUDIO.ctx.resume(); return; }
     try{
@@ -2536,9 +2538,13 @@ try {
       lfo.connect(lfoG); lfoG.connect(lp.frequency); lfo.start();
       master.connect(lp); lp.connect(C.destination);
       AUDIO.ctx = C; AUDIO.master = master;
+      startRadio();                                                       // radio starts itself
     }catch(e){}
   }
   addEventListener("pointerdown", ensureAudio);
+  document.addEventListener("visibilitychange", () => {
+    if(AUDIO.ctx && AUDIO.ctx.state === "suspended") AUDIO.ctx.resume();
+  });
   function note(freq, t0, dur, type, vol){
     const C = AUDIO.ctx;
     const o = C.createOscillator(); o.type = type; o.frequency.value = freq;
@@ -2570,43 +2576,37 @@ try {
     if(st % 2 === 0) hat(t0, st % 4 === 0 ? .045 : .02);
     if(st === 4 || st === 12) hat(t0, .055);
   }
-  const songDuration = song => 24 * 16 * (60 / song.bpm / 4);   // 24 bars ≈ 75-90s
+  const songDuration = song => 24 * 16 * (60 / song.bpm / 4);   // 24 bars ≈ 72-90s
   function schedulerTick(){
     const A = AUDIO;
-    if(!A.song || !VINYL_ON || !A.ctx) return;
+    if(!A.song || !A.ctx) return;
     const spb = 60 / A.song.bpm / 4;
-    while(A.nextT < A.ctx.currentTime + .4){
+    while(A.nextT < A.ctx.currentTime + 1.3){        // lookahead survives background-tab throttling
       scheduleStep(A.step, A.nextT, spb);
       A.step++;
       if(A.step % 16 === 0) A.bar++;
       A.nextT += spb;
-      if(A.bar >= 24) break;
+      if(A.bar >= 24){                               // track over — radio rolls on
+        A.idx = (A.idx + 1) % SONGS.length;
+        A.song = SONGS[A.idx];
+        A.step = 0; A.bar = 0;
+      }
     }
   }
-  function startSong(idx){
+  function startRadio(){
     const A = AUDIO;
-    A.song = SONGS[idx % SONGS.length];
-    if(A.ctx){
-      A.step = 0; A.bar = 0; A.nextT = A.ctx.currentTime + .15;
-      A.master.gain.setTargetAtTime(A.on ? .4 : 0, A.ctx.currentTime, .8);
-      if(!A.timer) A.timer = setInterval(schedulerTick, 110);
-    }
+    if(!A.ctx || A.timer) return;
+    A.song = SONGS[A.idx];
+    A.step = 0; A.bar = 0; A.nextT = A.ctx.currentTime + .2;
+    A.master.gain.setTargetAtTime(RADIO_VOL, A.ctx.currentTime, 1.0);
+    A.timer = setInterval(schedulerTick, 110);
   }
-  function stopMusic(){
-    const A = AUDIO;
-    if(A.master && A.ctx) A.master.gain.setTargetAtTime(0, A.ctx.currentTime, 1.2);
-    if(A.timer){ clearInterval(A.timer); A.timer = null; }
+  function setRadioVolume(v){
+    if(AUDIO.master && AUDIO.ctx) AUDIO.master.gain.setTargetAtTime(v, AUDIO.ctx.currentTime, 1.2);
   }
-  window.toggleMusic = function(){
-    ensureAudio();
-    AUDIO.on = !AUDIO.on;
-    document.getElementById("music-btn").textContent = AUDIO.on ? "🔊 Vinyl on" : "🔇 Vinyl off";
-    if(AUDIO.master && AUDIO.ctx)
-      AUDIO.master.gain.setTargetAtTime(AUDIO.on && VINYL_ON ? .4 : 0, AUDIO.ctx.currentTime, .4);
-  };
 
   const DJ_POOL = ["alex","julian","sigrid","joel","laufey","ian"];
-  const vinylSession = { active:false, nextMark:null, firstDone:false, dj:null, djBack:0, songsLeft:0, songEndsAt:0, songIdx:0 };
+  const vinylSession = { active:false, nextMark:null, firstDone:false, dj:null, djBack:0, sessionEndsAt:0 };
   const VINYL_THREADS = [
     [["sigrid","joel","Sigrid's pick — Innerspeaker, side A. Loud enough to animate to."],
      ["joel","sigrid","Tape wobble and everything. That's the good stuff."]],
@@ -2630,15 +2630,14 @@ try {
     const dj = cands[Math.floor(Math.random()*cands.length)];
     vinylSession.active = true; VINYL_ON = true; TT.spin = true;
     vinylSession.dj = dj; vinylSession.djBack = 0;
-    vinylSession.songsLeft = 2 + (Math.random() < .4 ? 1 : 0);
-    vinylSession.songIdx = Math.floor(Math.random()*SONGS.length);
+    const nSongs = 2 + (Math.random() < .4 ? 1 : 0);
+    vinylSession.sessionEndsAt = clock.elapsedTime + nSongs * 82;   // ~2-3 tracks
     chatNote(`<b style="color:#39D6FF">vinyl</b> → the room: top of the hour — ${byId[dj.m.id].name} is putting a record on`);
     walkTo(dj, SPOTS.vinyl, () => {
       const now = clock.elapsedTime;
       dj.state = "roam"; dj.baseFace = Math.PI/2; dj.nextAt = 1e9;   // park at the player
       vinylSession.djBack = now + 7;
-      startSong(vinylSession.songIdx);
-      vinylSession.songEndsAt = now + songDuration(SONGS[vinylSession.songIdx % SONGS.length]);
+      setRadioVolume(SESSION_VOL);                                   // radio swells for the session
       const lines = VINYL_THREADS[Math.floor(Math.random()*VINYL_THREADS.length)];
       thread = lines; lineIdx = 0; nextLineAt = now + .6;
     });
@@ -2647,16 +2646,15 @@ try {
   function endVinylSession(t){
     vinylSession.active = false; VINYL_ON = false; TT.spin = false;
     vinylSession.nextMark = Math.floor(simMinutes/60) + 1;
-    stopMusic();
-    chatNote(`<b style="color:#39D6FF">vinyl</b> → the room: session over — needle up, back to the grind`);
+    setRadioVolume(RADIO_VOL);
+    chatNote(`<b style="color:#39D6FF">vinyl</b> → the room: needle up — radio stays on, back to the grind`);
   }
   function updateVinyl(t, dt){
     if(TT.spin) TT_PARTS.forEach(pt => { pt.rotation.y += dt * 2.4; });
     const mark = Math.floor(simMinutes / 60);
     if(!vinylSession.active){
       if(vinylSession.nextMark === null) vinylSession.nextMark = mark + 1;
-      // first session ~90s after load so you actually see it; hourly after that
-      const mt_ = location.search.match(/vinyltest=(\d+)/); const firstDelay = mt_ ? +mt_[1] : 90;
+      const firstDelay = (location.search.match(/vinyltest=(\d+)/) || [0, 90])[1] * 1;
       const firstDue = !vinylSession.firstDone && clock.elapsedTime > firstDelay;
       if(firstDue || mark >= vinylSession.nextMark){
         if(conv || thread || speaking) return;              // wait for a quiet room
@@ -2669,16 +2667,9 @@ try {
       }
       return;
     }
-    if(t > vinylSession.songEndsAt){
-      vinylSession.songsLeft--;
-      vinylSession.songIdx++;
-      if(vinylSession.songsLeft > 0){
-        startSong(vinylSession.songIdx);
-        vinylSession.songEndsAt = t + songDuration(SONGS[vinylSession.songIdx % SONGS.length]);
-      } else {
-        endVinylSession(t);
-        return;
-      }
+    if(t > vinylSession.sessionEndsAt){
+      endVinylSession(t);
+      return;
     }
     if(vinylSession.djBack && t > vinylSession.djBack){
       const dj = vinylSession.dj;
