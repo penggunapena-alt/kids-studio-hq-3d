@@ -1561,7 +1561,7 @@ try {
 
     chars.push({
       m, g, legL, legR, shinL, shinR, armL, armR, label,
-      state:"work", target:null, workUntil: 4 + Math.random()*8, sit: 1,
+      state:"work", target:null, workUntil: 2 + Math.random()*5, sit: 1,
       seed: Math.random()*10, stuck: 0, lastX: 0, lastZ: 0,
       sitPos: m.sitPos,
       desk:{x:m.sitPos.x, z:m.sitPos.z, face:m.sitPos.face}
@@ -1572,7 +1572,9 @@ try {
   // ---------- movement ----------
   const SPOTS = {
     cooler:{x:5.6, z:-4.4},
-    lounge:{x:3.4, z:3.1}
+    lounge:{x:3.4, z:3.1},
+    kitchen:{x:-6.9, z:4.0},
+    vinyl:{x:-7.0, z:-1.0}
   };
   // ---------- furniture collision ----------
   const OBSTACLES = [
@@ -1653,6 +1655,10 @@ try {
         g.rotation.z = 0;
         ch.after ? ch.after() : (ch.state = "roam", ch.baseFace = g.rotation.y, ch.nextAt = t + 2 + Math.random()*5);
         ch.target = null;
+        // safety: an after() that forgot to set a new state must never leave us in walk with no target
+        if(ch.state === "walk" && !ch.target){
+          ch.state = "roam"; ch.baseFace = g.rotation.y; ch.nextAt = t + 3;
+        }
       } else {
         const want = Math.atan2(dx, dz);
         let diff = want - g.rotation.y;
@@ -1720,8 +1726,8 @@ try {
       ch.armL.rotation.x = -.5*s + ty*.4*s;
       ch.armR.rotation.x = -.5*s - ty*.4*s;
       if(t > ch.workUntil){
-        if(isBoss){
-          // Leon stays seated unless the pipeline hits a bottleneck
+        if(isBoss && !FREE_MODE){
+          // work mode: Leon stays seated unless the pipeline hits a bottleneck
           if(speaking || thread || bossActive || conv){
             ch.workUntil = t + 3;   // wait for the room to finish talking
           } else {
@@ -1739,9 +1745,10 @@ try {
             });
           }
         } else {
-          // purposeful break only: water cooler or the lounge — then straight back to the desk
-          const spot = Math.random() < .5 ? SPOTS.cooler : SPOTS.lounge;
-          walkTo(ch, spot, () => { ch.state="roam"; ch.baseFace = g.rotation.y; ch.nextAt = t + 3 + Math.random()*5; });
+          // free time: casual break — water cooler, lounge, kitchenette or vinyl corner
+          const spots = Object.values(SPOTS);
+          const spot = spots[Math.floor(Math.random()*spots.length)];
+          walkTo(ch, spot, () => { ch.state="roam"; ch.baseFace = g.rotation.y; ch.nextAt = t + 6 + Math.random()*8; });
         }
       }
     } else {
@@ -1759,7 +1766,7 @@ try {
       if(t > ch.nextAt){
         walkTo(ch, ch.desk, () => {
           ch.state = "work";
-          ch.workUntil = isBoss ? t + 14 + Math.random()*14 : t + 14 + Math.random()*16;
+          ch.workUntil = t + 8 + Math.random()*10;
           if(isBoss) bossActive = false;
           g.position.set(ch.desk.x, 0, ch.desk.z);
           g.rotation.y = ch.desk.face;
@@ -1837,24 +1844,43 @@ try {
   });
 
   // ---------- room chat ----------
+  // FREE_MODE: no pipeline talk — the crew is on free time, chatting about
+  // routines, games and hobbies while the boss plans ahead.
+  const FREE_MODE = true;
   // peer conversations: [visitor→host, host→visitor, ...] — the visitor walks over
   const CONV_THREADS = [
-    [ ["alex","julian","Script for 'Count the Ducks' is drafted — 8 scenes, all rhymes."],
-      ["julian","alex","Love it. Sketching the duck crew the moment the style guide lands."],
-      ["alex","julian","Round shapes, big eyes. Kids will eat them up."],
-      ["julian","alex","Now that's a proper brief."] ],
-    [ ["joel","laufey","Theme hook is four notes: do–re–mi–so. Lullaby tempo okay?"],
-      ["laufey","joel","Perfect. I'll sing it slow and soft at the bridge."],
-      ["joel","laufey","Then episode one's audio is sorted."] ],
-    [ ["sigrid","ian","Ian, motion test for the pilot is rendering — want a peek?"],
-      ["ian","sigrid","Send it over. Thumbnail drafts are ready on my side too."],
-      ["sigrid","ian","Good pace. The pilot is closer than people think."] ],
-    [ ["reed","alex","Shot list for 'Color Day' looks solid — send it to Sigrid."],
-      ["alex","reed","Sent. She can start the walk cycles already."],
-      ["reed","alex","I'll queue the QA pass right behind her cut."] ],
-    [ ["julian","sigrid","Sigrid, walking cycles for the ducklings — bouncy enough?"],
-      ["sigrid","julian","Perfect. Two bops per step and the kids will copy it."],
-      ["julian","sigrid","Then I'll freeze the model sheet today."] ]
+    [ ["joel","laufey","Okay Laufey, confession — my farm in that cozy game now has five-star pumpkins."],
+      ["laufey","joel","Joel. You kept SCORE of virtual pumpkins?"],
+      ["joel","laufey","It's relaxing after mixing all day! Come over after hours, I'll carry you."],
+      ["laufey","joel","Fine, but I'm playing the bakery one. Coffee's on you."] ],
+    [ ["alex","julian","Rematch tonight? You destroyed me 5–1 last Friday, I want justice."],
+      ["julian","alex","Bring it. I've been practicing my corners all week."],
+      ["alex","julian","Loser buys espressos for the whole crew."],
+      ["julian","alex","Bold words from a man with zero clean sheets."] ],
+    [ ["ian","sigrid","Did you finish that animated series I lent you?"],
+      ["sigrid","ian","Two episodes left — NO spoilers! The backgrounds are unreal."],
+      ["ian","sigrid","Wait till the finale. I binged the whole thing in one night."],
+      ["sigrid","ian","That explains why you looked like a zombie in standup."] ],
+    [ ["boss","reed","Reed, I'm doing a coffee run — your usual double shot?"],
+      ["reed","boss","Make it two, boss. And grab those croissants if they have them."],
+      ["boss","reed","On it. Five minutes, then I'm back to planning."],
+      ["reed","boss","Take your time, the beanbag is winning today."] ],
+    [ ["laufey","sigrid","I put the Innerspeaker record on during lunch — best ten minutes of my day."],
+      ["sigrid","laufey","The vinyl corner is dangerous. I almost stayed there all afternoon."],
+      ["laufey","sigrid","Joel's turntable is getting more play than my Spotify lately."] ],
+    [ ["ian","alex","Your chess rating is climbing, man. I want a rematch after lunch."],
+      ["alex","ian","Anytime. But careful — I've been studying openings all week."],
+      ["ian","alex","Studying? In a video? Alex. It's chess, not a boss fight."] ],
+    [ ["julian","joel","Heard you testing that new pedal — the chorus sound is huge."],
+      ["joel","julian","Three pedals deep now. Don't tell the budget spreadsheet."],
+      ["julian","joel","Your secret's safe with me. It sounds amazing though."] ],
+    [ ["sigrid","reed","I looked out the window earlier — a TransJakarta bus was racing the MRT train."],
+      ["reed","sigrid","Every day around five. The whole street turns into a race track."],
+      ["sigrid","reed","One day I'm counting the Gojek bikes. I got to forty yesterday."] ],
+    [ ["boss","alex","Alex, coffee run — yours is black, right?"],
+      ["alex","boss","Make it iced, boss. It's warm up here on floor five."],
+      ["boss","alex","Iced it is. Everyone's orders are getting complicated."],
+      ["alex","boss","That's what happens when you offer, boss."] ]
   ];
 
   // Leon's management-by-walking-around: he only gets up for a bottleneck
@@ -1900,7 +1926,7 @@ try {
   let bossActive = false, bossPending = null;
 
   let conv = null;            // current peer conversation {visitorId, hostId, lines, phase}
-  let convCooldown = 8;
+  let convCooldown = 1.5;     // start a casual chat almost immediately
 
   function startConversation(t){
     const seated = CONV_THREADS.filter(th => {
@@ -1912,15 +1938,21 @@ try {
     const lines = seated[Math.floor(Math.random()*seated.length)];
     conv = { visitorId: lines[0][0], hostId: lines[0][1], lines, phase: "walk" };
     const visitor = charsById[conv.visitorId], host = charsById[conv.hostId];
-    walkTo(visitor, pickVisitSpot(host), () => { conv.phase = "talk-ready"; });
+    walkTo(visitor, pickVisitSpot(host), () => {
+      // park the visitor beside the host while they chat
+      visitor.state = "roam";
+      visitor.baseFace = visitor.g.rotation.y;
+      visitor.nextAt = 1e9;             // stay put until the conversation ends
+      conv.phase = "talk-ready";
+    });
   }
 
   function endConversation(t){
     const v = charsById[conv.visitorId];
     const backAt = clock.elapsedTime;
-    walkTo(v, v.desk, () => { v.state = "work"; v.workUntil = backAt + 12 + Math.random()*14; });
+    walkTo(v, v.desk, () => { v.state = "work"; v.workUntil = backAt + (FREE_MODE ? 6 + Math.random()*8 : 12 + Math.random()*14); });
     conv = null;
-    convCooldown = t + 8 + Math.random()*10;
+    convCooldown = t + 5 + Math.random()*6;
   }
 
   function showLine(entry, t){
