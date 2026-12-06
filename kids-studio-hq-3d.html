@@ -243,6 +243,13 @@ const TEAM = [
     desc:"The cool head running channel ops. Ian cuts the teasers, mocks thumbnails, tunes titles, and runs the pre-upload checklist (made-for-kids flag, COPPA-safe metadata) before anything reaches your desk.",
     outs:["Thumbnails & teasers","Titles & metadata","Pre-upload QA checklist"],
     seat:{x:-1.0,z:-4.35,face:0}, bench:true },
+  { id:"curtis", name:"Ian Curtis", role:"Animator #2 · motion & edits", color:0x3182CE, css:"#3182CE",
+    outfit:{ legs:0x1A1A18, hair:"messy", hairColor:0x2C2C2A, shades:false, shoes:"docs", shoeColor:0x1A1A18 },
+    status:"working", stLabel:"Working",
+    task:"Cutting B1-03 & B1-04 — sharing the edit bay with Sigrid so batch 1 ships faster",
+    desc:"Second pair of hands on the edit bay — the heaviest load in the studio. Sigrid cuts the flagship clips; Curtis takes the rest of the batch (B1-03, B1-04, B1-05) and the kids-episode assembly, so the pipeline never waits on one editor. Quiet, precise, all black everything.",
+    outs:["Campaign clip cuts","Kids-episode assembly","Shared edit-bay coverage"],
+    seat:{x:1.6, z:-1.45, face:Math.PI}, bench:false },
   { id:"reed", name:"Reed", role:"Producer · the team's manager", color:0x534AB7, css:"#534AB7",
     outfit:{ legs:0x3C3489, hair:"messy", hairColor:0x2C2C2A, shades:false, shoes:"converse", shoeColor:0x2C2C2A },
     status:"working", stLabel:"Working",
@@ -1624,8 +1631,8 @@ try {
     return g;
   }
 
-  const PAD_OWNERS = new Set(["alex", "julian", "sigrid", "ian", "boss"]);
-  const PAD_COLORS = { alex:0xB5D4F4, julian:0xED93B1, sigrid:0x9FE1CB, ian:0xFAC775, boss:0xCECBF6 };
+  const PAD_OWNERS = new Set(["alex", "julian", "sigrid", "ian", "boss", "curtis"]);
+  const PAD_COLORS = { alex:0xB5D4F4, julian:0xED93B1, sigrid:0x9FE1CB, ian:0xFAC775, boss:0xCECBF6, curtis:0xA8D8EA };
 
   function desk(x, z, m){
     const occupied = !!m;
@@ -1732,8 +1739,7 @@ try {
     desk(m.seat.x, m.seat.z - 1.15, m);
     chairWorld(m.seat.x, m.seat.z - .15, Math.PI, m.color);
   });
-  desk(1.6, -2.6, null); // free seat at the pod for the next teammate
-  chairWorld(1.6, -1.6, Math.PI, 0xD3D1C7);
+  // (the old reserved free desk is now Curtis's — spawned via TEAM above)
 
   // ---------- minifigs ----------
   const chars = [];
@@ -2332,7 +2338,11 @@ try {
     [ ["ian","joel","Joel — the kitchen got a marble counter and an espresso machine??"],
       ["joel","ian","And a steam wand. I pulled two shots already, I'm basically a barista now."],
       ["ian","joel","There's a chalkboard menu. Boss went full café owner on us."],
-      ["joel","ian","Croissants are under the glass dome. Fair warning: I called the last one."] ]
+      ["joel","ian","Croissants are under the glass dome. Fair warning: I called the last one."] ],
+    [ ["sigrid","curtis","Sigrid here — you take B1-03 and B1-04, I'll finish the Entrance and the destiny pull."],
+      ["curtis","sigrid","Deal. Same spec — 9:16, host audio raw, nothing fancy."],
+      ["sigrid","curtis","You're faster on the talking-head cuts than me, honestly."],
+      ["curtis","sigrid","That's what the second bay is for. Batch posts this week."] ]
   ];
   const FREE_THREADS = [
     [ ["joel","laufey","Okay Laufey, confession — my farm in that cozy game now has five-star pumpkins."],
@@ -2396,6 +2406,10 @@ try {
             ["ian","boss","TikTok's done, boss. Still missing the YouTube Shorts + IG accounts."],
             ["ian","boss","Logo, approved bio and the Whatnot linktree — that's your call."],
             ["boss","ian","I'll set them up tonight. Nothing posts until they're live."]],
+    curtis:[["boss","curtis","Curtis — how's the shared bay holding up?"],
+            ["curtis","boss","B1-03 done, B1-04 halfway, boss. Sigrid takes the flagships, I take the rest."],
+            ["boss","curtis","Good. That's why I put you here — batch 1 posts this week."],
+            ["curtis","boss","Understood. Two more cuts tonight, then Reed gates them."]],
     reed:  [["boss","reed","Reed — where's the bottleneck in batch 1?"],
             ["reed","boss","Two, boss. Julian's overlays, and the YouTube + IG accounts on your desk. TikTok's handled."],
             ["reed","boss","Everything else flows: Sigrid cuts, captions are signed, Ian stages."],
@@ -2731,7 +2745,7 @@ try {
     if(AUDIO.master && AUDIO.ctx) AUDIO.master.gain.setTargetAtTime(v, AUDIO.ctx.currentTime, 1.2);
   }
 
-  const DJ_POOL = ["alex","julian","sigrid","joel","laufey","ian"];
+  const DJ_POOL = ["alex","julian","sigrid","joel","laufey","ian","curtis"];
   const vinylSession = { active:false, nextMark:null, firstDone:false, dj:null, djBack:0, sessionEndsAt:0 };
   const VINYL_THREADS = [
     [["sigrid","joel","Sigrid's pick — Innerspeaker, side A. Loud enough to animate to."],

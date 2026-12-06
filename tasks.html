@@ -156,12 +156,13 @@ const CREW = [
   {id:"joel",   name:"Joel Johnston",col:"#85B7EB"},
   {id:"laufey", name:"Laufey",       col:"#F4C0D1"},
   {id:"ian",    name:"Ian Brown",    col:"#1D9E75"},
+  {id:"curtis", name:"Ian Curtis",   col:"#3182CE"},
   {id:"reed",   name:"Reed",         col:"#5DCAA5"},
   {id:"boss",   name:"Leon",         col:"#A32D2D"}
 ];
 const ST_ORDER = ["todo","doing","blocked","done"];
 const ST_LABEL = {todo:"To do", doing:"Doing", blocked:"Blocked", done:"Done"};
-const KEY = "kshq_tasks_v4";
+const KEY = "kshq_tasks_v5";
 
 // seed — the real pilot pipeline
 function seed(){
@@ -191,6 +192,9 @@ function seed(){
     {id:23, ep:"CAMP 01", title:"[DONE 12/06] TikTok locked in — Leon's existing account dedicated to the campaign", stage:"Upload", who:"boss", st:"done", due:"2026-12-06"},
     {id:34, ep:"CAMP 01", title:"TikTok compliance pass — handle backyardbreaks_*-style, official logo, approved bio + Whatnot linktree", stage:"Upload", who:"boss", st:"todo", due:"2026-12-07"},
     {id:35, ep:"CAMP 01", title:"Create remaining accounts: YouTube Shorts + Instagram (backyardbreaks_* handle, logo, bio + Whatnot linktree)", stage:"Upload", who:"boss", st:"todo", due:"2026-12-08"},
+    {id:36, ep:"CAMP 01", title:"Curtis cuts B1-03 (destiny pull) & B1-04 (Tiger Woods slab) — shared edit bay with Sigrid", stage:"Assets", who:"curtis", st:"doing", due:"2026-12-09"},
+    {id:37, ep:"CAMP 01", title:"Curtis cuts B1-05 (championship ticket) — batch 1 fully covered by two editors", stage:"Assets", who:"curtis", st:"todo", due:"2026-12-10"},
+    {id:38, ep:"EP 01",   title:"Kids-episode assembly starts on the second bay (Curtis) once CLIP 01 assets land", stage:"Animation", who:"curtis", st:"todo", due:"2026-12-14"},
     {id:24, ep:"CAMP 01", title:"Campaign compliance checklist from Master Clipper SOP — tags, length, 9:16, US 50%, proof rules", stage:"Script", who:"reed", st:"done", due:"2026-12-06"},
     {id:25, ep:"CAMP 01", title:"Pick first 5 clips from Clip Context Tracker — prioritize 1/1, $10K+ value, big reactions", stage:"Script", who:"reed", st:"doing", due:"2026-12-07"},
     {id:26, ep:"CAMP 01", title:"Hooks + captions batch 1 — Price Reveal / Reaction First / Jackpot ROI formats + 4 mandatory tags", stage:"Script", who:"alex", st:"todo", due:"2026-12-09"},
