@@ -161,8 +161,8 @@
   <button class="mode-btn" id="speed-btn" onclick="cycleSpeed()">Time real time</button>
   <nav style="display:flex;gap:6px">
     <a class="mode-btn" href="kids-studio-hq-3d.html" style="text-decoration:none;border-color:#39D6FF;color:#39D6FF;background:#0E2430">🏢 Office</a>
-    <a class="mode-btn" href="tasks.html" style="text-decoration:none;border-color:#39D6FF;color:#39D6FF">📋 Task board</a>
-    <a class="mode-btn" href="briefs.html" style="text-decoration:none;border-color:#EF9F27;color:#EF9F27">📜 Briefs</a>
+    <a class="mode-btn" href="tasks.html" target="_blank" rel="noopener" style="text-decoration:none;border-color:#39D6FF;color:#39D6FF">📋 Task board</a>
+    <a class="mode-btn" href="briefs.html" target="_blank" rel="noopener" style="text-decoration:none;border-color:#EF9F27;color:#EF9F27">📜 Briefs</a>
   </nav>
 </div>
 
@@ -2152,8 +2152,66 @@ try {
     }
   }
 
+  // ---------- session continuity ----------
+  // The office used to reset every time Leon navigated away. Now:
+  //  a) the nav pills open other pages in NEW tabs (this tab keeps simulating), and
+  //  b) on pagehide we snapshot crew positions/states + chat history; a reload
+  //     resumes the room instead of respawning it.
+  const SNAP_KEY = "kshq_office_snap_v1";
+  function saveSnap(){
+    try{
+      const data = {
+        t: Date.now(),
+        chars: chars.map(c => ({
+          id: c.m.id,
+          x: +c.g.position.x.toFixed(2),
+          z: +c.g.position.z.toFixed(2),
+          ry: +c.g.rotation.y.toFixed(2),
+          state: c.state === "walk" ? "roam" : c.state
+        })),
+        chat: Array.from(chatList.children).slice(-25).map(li => li.innerHTML)
+      };
+      sessionStorage.setItem(SNAP_KEY, JSON.stringify(data));
+    }catch(e){}
+  }
+  addEventListener("pagehide", saveSnap);
+  document.addEventListener("visibilitychange", () => { if(document.hidden) saveSnap(); });
+
+  function restoreSnap(){
+    try{
+      const raw = sessionStorage.getItem(SNAP_KEY);
+      if(!raw) return;
+      const d = JSON.parse(raw);
+      if(Date.now() - d.t > 120000) return;            // stale: start fresh
+      let n = 0;
+      (d.chars || []).forEach(cs => {
+        const c = charsById[cs.id];
+        if(!c || collides(cs.x, cs.z)) return;
+        c.g.position.x = cs.x; c.g.position.z = cs.z;
+        c.g.rotation.y = cs.ry || 0;
+        if(cs.state === "work"){
+          c.state = "work"; c.sit = 1;
+          c.workUntil = clock.elapsedTime + 6 + Math.random()*8;
+        } else {
+          c.state = "roam"; c.sit = 0;
+          c.baseFace = cs.ry || 0;
+          c.nextAt = clock.elapsedTime + 1 + Math.random()*3;  // wander home soon
+        }
+        n++;
+      });
+      (d.chat || []).forEach(h => {
+        const li = document.createElement("li"); li.innerHTML = h;
+        chatList.appendChild(li);
+      });
+      while(chatList.children.length > 40) chatList.removeChild(chatList.firstChild);
+      chatList.scrollTop = chatList.scrollHeight;
+      console.log("PVS restore:", n, "chars,", (d.chat || []).length, "chat lines");
+    }catch(e){}
+  }
+
   // ---------- loop ----------
   const clock = new THREE.Clock();
+  restoreSnap();
   function animate(){
     requestAnimationFrame(animate);
     const dt = Math.min(clock.getDelta(), .05);
