@@ -3019,7 +3019,11 @@ try {
   restoreSnap();
   function animate(){
     requestAnimationFrame(animate);
-    const dt = Math.min(clock.getDelta(), .05);
+    // dt clamp .25 (not .05!): on a busy machine rendering at ~4fps, a .05 clamp made the
+    // crew crawl at 20% speed — minutes to cross the room, "never sitting back down".
+    // At .25 they move at full speed even on slow frames; > .25 only happens on tab-stall,
+    // and the walk step (min(sp*dt, d)) + zone clamps keep big jumps safe.
+    const dt = Math.min(clock.getDelta(), .25);
     const t = clock.elapsedTime;
     chars.forEach(ch => updateChar(ch, t, dt));
     updateStreet(t, dt);
@@ -3036,7 +3040,8 @@ try {
           nan: (window.__nan || []).slice(0, 8),
           crew: chars.map(c => ({
           id: c.m.id, x: +c.g.position.x.toFixed(2), z: +c.g.position.z.toFixed(2), ws: +(c.walkSecs||0).toFixed(1),
-          st: c.resting ? "resting" : (c.seatHold ? "seated" : c.state)
+          st: c.resting ? "resting" : (c.seatHold ? "seated" : c.state),
+          sit: +c.sit.toFixed(2), pz: c.paused ? 1 : 0
         })) });
       }catch(e){ /* probe must never break the sim */ }
     }
