@@ -2131,7 +2131,7 @@ try {
             const mtc = charsById[mt];
             bossPending = BOTTLENECK_LINES[mt];
             // call the blocked teammate back to their desk
-            walkTo(mtc, mtc.desk, () => { mtc.state = "work"; mtc.workUntil = t + 22; });
+            walkTo(mtc, mtc.desk, () => { mtc.state = "work"; mtc.workUntil = t + 45 + Math.random()*45; });
             // and walk over himself
             walkTo(ch, pickVisitSpot(mtc), () => {
               ch.state = "roam";
@@ -2141,9 +2141,12 @@ try {
           }
         } else {
           // purposeful break — restroom run, sit at the bar/couch, or a standing spot
-          if(!isBoss && Math.random() < .18){
+          // humans mostly STAY at their desk: long shifts, occasional short breaks
+          if(!isBoss && Math.random() < .42){
+            ch.workUntil = t + 35 + Math.random()*55;   // not done yet — keep working, stay seated
+          } else if(!isBoss && Math.random() < .18){
             restroomTrip(ch);
-          } else if(!isBoss && Math.random() < .72 && takeSeatBreak(ch)){
+          } else if(!isBoss && Math.random() < .5 && takeSeatBreak(ch)){
             // seated — handled by takeSeatBreak
           } else {
             let spot;
@@ -2190,7 +2193,7 @@ try {
           sh.seat.taken = null;
           // stand up and leave THROUGH the clear approach spot — never through the sofa
           walkTo(ch, sh.seat.approach, () => walkTo(ch, ch.desk, () => {
-            ch.state = "work"; ch.workUntil = clock.elapsedTime + 12 + Math.random()*14;
+            ch.state = "work"; ch.workUntil = clock.elapsedTime + 50 + Math.random()*70;
           }));
         }
         return;
@@ -2202,7 +2205,7 @@ try {
           ch.resting = false;
           walkTo(ch, {x:-5.0, z:-8.2}, () => walkTo(ch, {x:-3.8, z:-8.35}, () =>
             walkTo(ch, {x:-2.6, z:-7.0}, () => walkTo(ch, {x:-2.6, z:-5.8}, () => {
-              walkTo(ch, ch.desk, () => { ch.state = "work"; ch.workUntil = t + 12 + Math.random()*14; });
+              walkTo(ch, ch.desk, () => { ch.state = "work"; ch.workUntil = t + 50 + Math.random()*70; });
             }))));
         }
         return;
@@ -2230,7 +2233,7 @@ try {
       if(t > ch.nextAt){
         walkTo(ch, ch.desk, () => {
           ch.state = "work";
-          ch.workUntil = t + 8 + Math.random()*10;
+          ch.workUntil = t + 50 + Math.random()*70;
           if(isBoss) bossActive = false;
           g.position.set(ch.desk.x, 0, ch.desk.z);
           g.rotation.y = ch.desk.face;
@@ -2474,7 +2477,7 @@ try {
   function endConversation(t){
     const v = charsById[conv.visitorId];
     const backAt = clock.elapsedTime;
-    walkTo(v, v.desk, () => { v.state = "work"; v.workUntil = backAt + (FREE_MODE ? 6 + Math.random()*8 : 12 + Math.random()*14); });
+    walkTo(v, v.desk, () => { v.state = "work"; v.workUntil = backAt + (FREE_MODE ? 6 + Math.random()*8 : 45 + Math.random()*55); });
     conv = null;
     convCooldown = t + 5 + Math.random()*6;
   }
@@ -2603,7 +2606,7 @@ try {
         c.g.rotation.y = cs.ry || 0;
         if(cs.state === "work"){
           c.state = "work"; c.sit = 1;
-          c.workUntil = clock.elapsedTime + 6 + Math.random()*8;
+          c.workUntil = clock.elapsedTime + 40 + Math.random()*50;
         } else {
           c.state = "roam"; c.sit = 0;
           c.baseFace = cs.ry || 0;
@@ -2836,7 +2839,7 @@ try {
     if(vinylSession.djBack && t > vinylSession.djBack){
       const dj = vinylSession.dj;
       vinylSession.djBack = 0;
-      if(dj) walkTo(dj, dj.desk, () => { dj.state = "work"; dj.workUntil = clock.elapsedTime + 20 + Math.random()*15; });
+      if(dj) walkTo(dj, dj.desk, () => { dj.state = "work"; dj.workUntil = clock.elapsedTime + 45 + Math.random()*45; });
     }
   }
 
