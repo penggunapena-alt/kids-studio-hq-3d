@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kids Studio HQ — Campaign Briefs</title>
+<style>
+  :root{
+    --bg:#0B0F14; --panel:#121822; --panel2:#0E141C; --line:#1E2A38;
+    --cyan:#39D6FF; --txt:#E8EFF6; --dim:#8FA6B8; --red:#FF5A4E; --amber:#FAC775;
+    --green:#3ADE8B; --purple:#7F77DD; --gold:#EF9F27;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',system-ui,sans-serif}
+  body{background:var(--bg); color:var(--txt); min-height:100vh}
+  a{color:var(--cyan); text-decoration:none}
+  header{
+    display:flex; align-items:center; gap:16px; padding:14px 22px;
+    background:linear-gradient(180deg,#0E1520,#0B0F14); border-bottom:1px solid var(--line);
+    position:sticky; top:0; z-index:10;
+  }
+  header h1{font-size:17px; letter-spacing:1px; color:var(--cyan); white-space:nowrap}
+  header .live{display:flex; align-items:center; gap:7px; font-size:12px; font-weight:700; color:#FF6B5E}
+  header .live::before{content:''; width:9px; height:9px; border-radius:50%; background:#FF3B30;
+    box-shadow:0 0 8px #FF3B30; animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  #wib{font-size:13px; color:var(--dim); white-space:nowrap}
+  header .sp{flex:1}
+  .btn{
+    background:#16202B; border:1px solid var(--line); color:var(--txt); cursor:pointer;
+    padding:7px 14px; border-radius:8px; font-size:13px; font-weight:600; white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--cyan); color:var(--cyan)}
+  .btn.primary{background:#0E3A4E; border-color:var(--cyan); color:var(--cyan)}
+  main{max-width:1080px; margin:0 auto; padding:22px}
+  .lede{background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--gold);
+    border-radius:12px; padding:16px 18px; margin-bottom:20px; font-size:14px; line-height:1.55; color:var(--dim)}
+  .lede b{color:var(--txt)}
+  .lede .big{font-size:15px; color:var(--txt); margin-bottom:6px; font-weight:700}
+  .brief{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; margin-bottom:18px; overflow:hidden;
+  }
+  .brief > .head{
+    display:flex; align-items:center; gap:12px; padding:13px 18px; background:var(--panel2);
+    border-bottom:1px solid var(--line); cursor:pointer; user-select:none;
+  }
+  .brief > .head h2{font-size:15px; letter-spacing:.5px}
+  .brief > .head .fmt{font-size:11px; font-weight:800; padding:3px 10px; border-radius:12px; letter-spacing:.5px}
+  .fmt.rf{background:rgba(57,214,255,.14); color:var(--cyan); border:1px solid rgba(57,214,255,.4)}
+  .fmt.jr{background:rgba(239,159,39,.15); color:var(--gold); border:1px solid rgba(239,159,39,.4)}
+  .fmt.fr{background:rgba(127,119,221,.16); color:#A79FFF; border:1px solid rgba(127,119,221,.45)}
+  .brief > .head .caret{margin-left:auto; color:var(--dim); font-size:12px; transition:transform .2s}
+  .brief.open > .head .caret{transform:rotate(90deg)}
+  .body{display:none; padding:16px 18px}
+  .brief.open .body{display:block}
+  .src{font-size:12px; color:var(--dim); margin-bottom:14px; line-height:1.6}
+  .src a{font-weight:600}
+  .beats{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin-bottom:14px}
+  .beat{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:12.5px; line-height:1.5}
+  .beat b{display:block; font-size:10px; letter-spacing:1px; color:var(--cyan); text-transform:uppercase; margin-bottom:5px}
+  .beat.mid b{color:var(--amber)}
+  .beat.end b{color:var(--green)}
+  .ovl{background:#0B111A; border:1px dashed var(--line); border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:13px}
+  .ovl b{color:var(--cyan)}
+  .cap{display:flex; align-items:flex-start; gap:10px; background:#0E2430; border:1px solid rgba(57,214,255,.35);
+    border-radius:10px; padding:11px 14px; margin-bottom:6px}
+  .cap p{flex:1; font-size:13px; line-height:1.6; color:var(--txt); word-break:break-word}
+  .cap .copy{background:#0E3A4E; border:1px solid var(--cyan); color:var(--cyan); border-radius:8px;
+    padding:6px 12px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap}
+  .cap .copy:hover{background:#154D66}
+  .capnote{font-size:11px; color:var(--dim); margin-bottom:0}
+  .rules{background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--red); border-radius:12px;
+    padding:16px 18px; margin:22px 0 20px; font-size:13px; line-height:1.7}
+  .rules h3{font-size:13px; letter-spacing:1px; color:var(--red); text-transform:uppercase; margin-bottom:8px}
+  .rules li{margin-left:18px; margin-bottom:4px}
+  .post{background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--green); border-radius:12px;
+    padding:16px 18px; margin-bottom:20px; font-size:13px; line-height:1.7}
+  .post h3{font-size:13px; letter-spacing:1px; color:var(--green); text-transform:uppercase; margin-bottom:8px}
+  .post li{margin-left:18px; margin-bottom:4px}
+  footer{padding:18px; text-align:center; color:#5A6B7C; font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>KIDS STUDIO HQ — CAMPAIGN 01 BRIEFS</h1>
+  <span class="live">LIVE</span>
+  <span class="sp"></span>
+  <span id="wib">--:-- WIB</span>
+  <nav style="display:flex;gap:8px">
+    <a class="btn" href="kids-studio-hq-3d.html">🏢 Office</a>
+    <a class="btn" href="tasks.html">📋 Task board</a>
+    <a class="btn primary" href="briefs.html">📜 Briefs</a>
+  </nav>
+</header>
+
+<main>
+  <div class="lede">
+    <div class="big">CAMP 01 · Backyard Breaks × ClipHouse — BATCH 1 (5 clips)</div>
+    Owner: <b>Reed</b> (producer) · Edit: Sigrid · Source: official tracker only (Oct 20 stream).
+    Pay: <b>$2 / 1k views</b> — min $3, max $250 per clip. Spec: <b>9:16 · 1080×1920 · 15s+</b> · host audio kept ·
+    post for US viewers. The rule of thumb: <b>price stops the scroll, reaction earns watch time, rarity drives comments.</b>
+    Only overlay a card price if the value is confirmed on screen — never guess.
+  </div>
+
+  <!-- B1-01 -->
+  <div class="brief open" id="b1">
+    <div class="head" onclick="tog(this)">
+      <h2>B1-01 · The Entrance — "Trevor walks in"</h2>
+      <span class="fmt rf">REACTION FIRST</span>
+      <span class="caret">▶</span>
+    </div>
+    <div class="body">
+      <div class="src">Source: tracker row 15 — "TREVOR ENTERS THE ROOM! The first moment Trevor walks in." ·
+        Drive: <a href="https://drive.google.com/file/d/1OQKwlcFO98WN9P2DhaYK5p2nwQNq5aN5/view" target="_blank">open clip</a></div>
+      <div class="beats">
+        <div class="beat"><b>0–2s · Hook</b>Open mid-walk-in, no intro. Overlay: "POV: an NFL franchise QB just pulled up to your card shop"</div>
+        <div class="beat mid"><b>2–4s · Reveal</b>Trevor fully in frame + hosts' live reaction audio. Overlay: "the room went up"</div>
+        <div class="beat end"><b>4–20s · Breathe</b>Handshakes, energy, let the host audio carry. End overlay: "ALL HAIL THE KING 👑"</div>
+      </div>
+      <div class="ovl"><b>Overlay bank:</b> "POV: an NFL franchise QB just pulled up to your card shop" → "the room went up" → "ALL HAIL THE KING 👑"</div>
+      <div class="cap">
+        <p id="c1">The moment Trevor Lawrence walked in — ALL HAIL THE KING 👑
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot</p>
+        <button class="copy" onclick="cp(this,'c1')">Copy</button>
+      </div>
+      <div class="capnote">Caption = 4 tags (within the 3–5 limit). No price overlay — entrance clip, no card value on screen.</div>
+    </div>
+  </div>
+
+  <!-- B1-02 -->
+  <div class="brief" id="b2">
+    <div class="head" onclick="tog(this)">
+      <h2>B1-02 · The Rookie-Year Box Rip — National Treasures</h2>
+      <span class="fmt jr">JACKPOT ROI</span>
+      <span class="caret">▶</span>
+    </div>
+    <div class="body">
+      <div class="src">Source: tracker row 14 — "TREVOR RIPS AN ENTIRE BOX OF NATIONAL TREASURES. Ripping product with the GOAT." ·
+        Drive: <a href="https://drive.google.com/file/d/1NuG7IGkDr7W_lTiVZvSls-mj0Iv1MPNM/view" target="_blank">open clip</a></div>
+      <div class="beats">
+        <div class="beat"><b>0–2s · Hook</b>Start on the box top mid-rip. Overlay: "Trevor Lawrence rips HIS OWN rookie year product"</div>
+        <div class="beat mid"><b>2–4s · Reveal</b>First big hit lands — flash the card. Overlay: "ripping with the GOAT"</div>
+        <div class="beat end"><b>4–20s · Breathe</b>Host + Trevor reaction carries the clip. End overlay: "would you keep or sell?"</div>
+      </div>
+      <div class="ovl"><b>Overlay bank:</b> "Trevor Lawrence rips HIS OWN rookie year product" → "ripping with the GOAT" → "would you keep or sell?"</div>
+      <div class="cap">
+        <p id="c2">Trevor Lawrence ripped an ENTIRE box of his own rookie year National Treasures 🔥
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot</p>
+        <button class="copy" onclick="cp(this,'c2')">Copy</button>
+      </div>
+      <div class="capnote">Price overlay ONLY if a card value is confirmed on screen — check the tracker value before posting, otherwise skip it.</div>
+    </div>
+  </div>
+
+  <!-- B1-03 -->
+  <div class="brief" id="b3">
+    <div class="head" onclick="tog(this)">
+      <h2>B1-03 · The Destiny Pull — Trevor pulls his ex-teammate</h2>
+      <span class="fmt jr">JACKPOT ROI</span>
+      <span class="caret">▶</span>
+    </div>
+    <div class="body">
+      <div class="src">Source: tracker row 10 — "Ripping a product from Trevor's rookie year to chase his chase card… and he pulls his teammate. WAS IT MEANT TO BE!" ·
+        Drive: <a href="https://drive.google.com/file/d/1XOyOUZ-HhEbPdPOY-r7CX0JzywwjfzpR/view" target="_blank">open clip</a></div>
+      <div class="beats">
+        <div class="beat"><b>0–2s · Hook</b>Mid-rip, tension. Overlay: "chasing his own card… then THIS came out"</div>
+        <div class="beat mid"><b>2–4s · Reveal</b>Teammate card hits the tray. Overlay: "was it meant to be?!"</div>
+        <div class="beat end"><b>4–20s · Breathe</b>Full reaction + Trevor's laugh. End overlay: "destiny is real 🎴"</div>
+      </div>
+      <div class="ovl"><b>Overlay bank:</b> "chasing his own card… then THIS came out" → "was it meant to be?!" → "destiny is real 🎴"</div>
+      <div class="cap">
+        <p id="c3">Chasing his own rookie card… and pulls his EX-TEAMMATE instead. Was it meant to be?! 🎴
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot</p>
+        <button class="copy" onclick="cp(this,'c3')">Copy</button>
+      </div>
+      <div class="capnote">This is the comment-bait of the batch — the "meant to be?" question drives replies. Do NOT reply to any comments.</div>
+    </div>
+  </div>
+
+  <!-- B1-04 -->
+  <div class="brief" id="b4">
+    <div class="head" onclick="tog(this)">
+      <h2>B1-04 · The 4-Year Gift — Tiger Woods slab</h2>
+      <span class="fmt fr">RARITY / GIFT</span>
+      <span class="caret">▶</span>
+    </div>
+    <div class="body">
+      <div class="src">Source: tracker row 9 — "Grant gives Trevor a Tiger Woods slab that he kept for 4 years in his collection." ·
+        Drive: <a href="https://drive.google.com/file/d/10w4Y3raBltmZfZE7Z7pNKxN-I7HbiZR1/view" target="_blank">open clip</a></div>
+      <div class="beats">
+        <div class="beat"><b>0–2s · Hook</b>Start on Grant holding the slab, box opening. Overlay: "he kept this card for 4 YEARS… for this moment"</div>
+        <div class="beat mid"><b>2–4s · Reveal</b>Slab out of the case — Tiger Woods. Overlay: "TIGER. WOODS."</div>
+        <div class="beat end"><b>4–20s · Breathe</b>Trevor's reaction (he loves golf) carries it. End overlay: "only the best for the Duval Prince"</div>
+      </div>
+      <div class="ovl"><b>Overlay bank:</b> "he kept this card for 4 YEARS… for this moment" → "TIGER. WOODS." → "only the best for the Duval Prince"</div>
+      <div class="cap">
+        <p id="c4">Grant kept this Tiger Woods slab for 4 YEARS — and gave it to Trevor Lawrence 🐅
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot</p>
+        <button class="copy" onclick="cp(this,'c4')">Copy</button>
+      </div>
+      <div class="capnote">Rarity is the comment driver here — "4 years" is the hook word. No price overlay unless value confirmed.</div>
+    </div>
+  </div>
+
+  <!-- B1-05 -->
+  <div class="brief" id="b5">
+    <div class="head" onclick="tog(this)">
+      <h2>B1-05 · The Ticket He Never Had — National Championship gift</h2>
+      <span class="fmt fr">REACTION FIRST</span>
+      <span class="caret">▶</span>
+    </div>
+    <div class="body">
+      <div class="src">Source: tracker row 8 — "Grant gifts Trevor a ticket to his National Championship game. Trevor: he signed a bunch of these but never had one himself." ·
+        Drive: <a href="https://drive.google.com/file/d/1LHUb44GbZ9uPMsM8ebCmPQ_KWp7ouRp6/view" target="_blank">open clip</a></div>
+      <div class="beats">
+        <div class="beat"><b>0–2s · Hook</b>Grant hands it over mid-motion. Overlay: "Trevor signed thousands of these tickets… but never owned one"</div>
+        <div class="beat mid"><b>2–4s · Reveal</b>The ticket revealed. Overlay: "until tonight"</div>
+        <div class="beat end"><b>4–20s · Breathe</b>Trevor's genuine reaction. End overlay: "the man himself made it happen"</div>
+      </div>
+      <div class="ovl"><b>Overlay bank:</b> "Trevor signed thousands of these tickets… but never owned one" → "until tonight" → "the man himself made it happen"</div>
+      <div class="cap">
+        <p id="c5">He signed a bunch of these National Championship tickets — but never had one for himself. Until tonight 🏆
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot</p>
+        <button class="copy" onclick="cp(this,'c5')">Copy</button>
+      </div>
+      <div class="capnote">Emotional beat — best saved as the final post of the batch so the account ends week 1 on a story, not just hype.</div>
+    </div>
+  </div>
+
+  <div class="rules">
+    <h3>⚠️ Instant reject / ban — read before every post</h3>
+    <ul>
+      <li>Caption missing <b>@backyardbreaks #BackyardBreaks #BBPulls #Whatnot</b> → reject. Copy the caption line, every post.</li>
+      <li>Under <b>50% US viewers</b>, or missing analytics proof → reject. Post US hours (afternoon/evening ET).</li>
+      <li>Wrong card price on screen → reject. Only use tracker-confirmed values; skip the overlay if unsure.</li>
+      <li>Host audio removed, or footage mixed with other videos/streamers → reject.</li>
+      <li><b>Never reply to comments</b> on the posts.</li>
+      <li>Fake/botted views or edited proof recordings → <b>ban</b>. Never.</li>
+      <li>Keep the post public — deleting or making it private kills the payout.</li>
+    </ul>
+  </div>
+
+  <div class="post">
+    <h3>✅ Per-clip posting checklist (Reed signs each)</h3>
+    <ul>
+      <li>9:16 · 1080×1920 · at least 15s · host audio intact · one Backyard Breaks moment only.</li>
+      <li>Posted from the dedicated <b>backyardbreaks_*</b> account (logo + approved bio + Whatnot linktree).</li>
+      <li>Caption copied from the brief — tags intact, 3–5 total.</li>
+      <li>Posted during US afternoon/evening (ET) window.</li>
+      <li>After 48h+: uncut screen recording of the platform's native analytics (app opened from App/Play Store, account name, clip title, top countries) → proof form with Whop Submission ID. One form per clip. Screenshots NOT accepted.</li>
+      <li>Log views + country split in the payout report sheet at the end of the week.</li>
+    </ul>
+  </div>
+</main>
+
+<footer>Kids Studio HQ · CAMP 01 briefs — source of truth: ClipHouse tracker + SOP · task status lives on <a href="tasks.html">the task board</a></footer>
+
+<script>
+function tog(h){ h.parentElement.classList.toggle('open'); }
+function cp(btn,id){
+  const t=document.getElementById(id).innerText;
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject())
+    .catch(()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();})
+    .finally(()=>{const o=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=o,1200);});
+}
+(function(){
+  const el=document.getElementById('wib');
+  function tick(){
+    const d=new Date();
+    const wib=new Date(d.getTime()+(420+d.getTimezoneOffset())*60000);
+    el.textContent=String(wib.getHours()).padStart(2,'0')+':'+String(wib.getMinutes()).padStart(2,'0')+' WIB';
+  }
+  tick(); setInterval(tick,10000);
+})();
+</script>
+</body>
+</html>
