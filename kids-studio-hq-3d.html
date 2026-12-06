@@ -2043,25 +2043,32 @@ try {
         if(ch.state === "walk" && !ch.target){
           ch.state = "roam"; ch.baseFace = g.rotation.y; ch.nextAt = t + 3;
         }
+        // chained waypoints keep momentum (rounded corners); ending a walk eases to standstill
+        if(ch.state !== "walk") ch.spd = 0;
       } else {
         const want = Math.atan2(dx, dz);
         let diff = want - g.rotation.y;
         while(diff > Math.PI) diff -= Math.PI*2;
         while(diff < -Math.PI) diff += Math.PI*2;
-        // humans turn first, then go — speed scales with how aligned they are
-        const align = Math.max(.12, Math.cos(diff));
+        // humans curve into their path — gentle alignment gate, no hard stop-and-turn
+        const align = Math.max(.3, Math.cos(diff));
         // slow down on arrival instead of clipping at full speed
-        const sp = 1.35 * align * Math.min(1, Math.max(.35, d/1.4));
+        const wantSpd = 1.35 * align * Math.min(1, Math.max(.3, d/1.5));
+        // ease speed toward the target like a human accelerating / braking
+        ch.spd = (ch.spd || 0) + (wantSpd - ch.spd) * Math.min(1, dt*5);
+        const sp = ch.spd;
         // axis-separated move: slide along furniture instead of walking through it
-        const nx = g.position.x + dx/d * sp * dt;
-        const nz = g.position.z + dz/d * sp * dt;
+        const step = Math.min(sp * dt, d);   // never overshoot the point — no wobble-back
+        const nx = g.position.x + dx/d * step;
+        const nz = g.position.z + dz/d * step;
         let movedX = false, movedZ = false;
         if(!collides(nx, g.position.z)){ g.position.x = clampRoom(nx, -7.9, 7.9); movedX = true; }
         if(!collides(g.position.x, nz)){ g.position.z = clampRoom(nz, -5.9, 5.9); movedZ = true; }
-        g.rotation.y += diff * Math.min(1, dt*6);
-        // natural gait: stride scales with actual speed, arms trail the legs, knees bend
+        g.rotation.y += diff * Math.min(1, dt*5);
+        // natural gait: stride scales with actual speed; footsteps tied to ground covered (no moonwalk)
         const stride = Math.min(1, sp/1.2);
-        const ph = t*7 + (ch.seed || 0);
+        ch.phase = ((ch.phase || 0) + sp * dt * 5.4) % (Math.PI*200);
+        const ph = ch.phase + (ch.seed || 0);
         const sw = Math.sin(ph) * .5 * stride + Math.sin(ph*2)*.05;
         ch.sit += (0 - ch.sit) * Math.min(1, dt*6);
         ch.legL.rotation.x = sw - 1.2*ch.sit;
@@ -2078,11 +2085,12 @@ try {
           if(ch.stuck > 1.4){
             let cand = null;
             for(const s of [1, -1]){
-              const cx = clampRoom(g.position.x + (-dz/d)*3.4*s, -7.9, 7.9);
-              const cz = clampRoom(g.position.z + (dx/d)*3.4*s, -5.9, 5.9);
+              const cx = clampRoom(g.position.x + (-dz/d)*2.2*s, -7.9, 7.9);
+              const cz = clampRoom(g.position.z + (dx/d)*2.2*s, -5.9, 5.9);
               if(!collides(cx, cz)){ cand = {x:cx, z:cz}; break; }
             }
             ch.target = cand || randomPoint();
+            ch.spd *= .4;   // ease into the detour instead of snapping a new heading at full speed
             ch.stuck = 0;
           }
         } else {
