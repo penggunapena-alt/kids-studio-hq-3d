@@ -1136,9 +1136,9 @@ try {
     oaMesh.position.set(6.75, 2.5, -D/2 + .15); scene.add(oaMesh);
   })();
 
-  // lounge corner — moved to the right side, away from the boss desk
-  const loungeRug = new THREE.Mesh(new THREE.CircleGeometry(1.7, 32), mat(0xE1F5EE));
-  loungeRug.rotation.x = -Math.PI/2; loungeRug.position.set(6.4, .015, 1.0); loungeRug.receiveShadow = true;
+  // ---------- cozy city-view hangout corner (right side, sofa faces the glass & city lights) ----------
+  const loungeRug = new THREE.Mesh(new THREE.CircleGeometry(1.9, 32), mat(0xD9C9A8));
+  loungeRug.rotation.x = -Math.PI/2; loungeRug.position.set(7.0, .015, 3.0); loungeRug.receiveShadow = true;
   scene.add(loungeRug);
   const sofa = new THREE.Group();
   const sBase = box(2.0, .35, .9, 0x5DCAA5); sBase.position.y = .32; sBase.castShadow = true; sofa.add(sBase);
@@ -1147,16 +1147,80 @@ try {
   const sArm2 = sArm1.clone(); sArm2.position.x = 1.05; sofa.add(sArm2);
   const cush1 = box(.85, .14, .7, 0x9FE1CB); cush1.position.set(-.45, .55, .04); sofa.add(cush1);
   const cush2 = cush1.clone(); cush2.position.x = .45; sofa.add(cush2);
-  sofa.position.set(7.35, 0, 1.0);
-  sofa.rotation.y = Math.PI/2;   // back to the glass wall, facing the room
+  sofa.position.set(7.0, 0, 3.0);
+  sofa.rotation.y = -Math.PI/2;   // facing the glass wall — city lights seat
   scene.add(sofa);
-  const coffeeTable = box(1.0, .1, .55, 0xF5F3EE);
-  coffeeTable.position.set(6.4, .3, 1.0); coffeeTable.castShadow = true;
-  scene.add(coffeeTable);
-  const ctLeg1 = box(.08, .25, .08, 0x888780); ctLeg1.position.set(6.05, .125, .85); scene.add(ctLeg1);
-  const ctLeg2 = ctLeg1.clone(); ctLeg2.position.set(6.75, .125, .85); scene.add(ctLeg2);
-  const ctLeg3 = ctLeg1.clone(); ctLeg3.position.set(6.05, .125, 1.15); scene.add(ctLeg3);
-  const ctLeg4 = ctLeg1.clone(); ctLeg4.position.set(6.75, .125, 1.15); scene.add(ctLeg4);
+  // round walnut coffee table with drinks & snacks on top
+  const coffeeTable = new THREE.Mesh(new THREE.CylinderGeometry(.45, .45, .07, 20), mat(0x8A6D4A, {roughness:.5}));
+  coffeeTable.position.set(7.85, .42, 3.0); coffeeTable.castShadow = true; scene.add(coffeeTable);
+  const ctPed = new THREE.Mesh(new THREE.CylinderGeometry(.07, .1, .38, 12), mat(0x2C2C2A));
+  ctPed.position.set(7.85, .19, 3.0); scene.add(ctPed);
+  const ctBase = new THREE.Mesh(new THREE.CylinderGeometry(.3, .34, .05, 16), mat(0x2C2C2A));
+  ctBase.position.set(7.85, .03, 3.0); scene.add(ctBase);
+  // mugs + champagne bucket + bottle + flutes + snack plate
+  [[7.7, 3.15, 0xED93B1], [8.0, 2.85, 0x7F77DD]].forEach(([mx, mz, mc]) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(.06, .05, .1, 10), mat(mc));
+    m.position.set(mx, .5, mz); scene.add(m);
+  });
+  const bucket = new THREE.Mesh(new THREE.CylinderGeometry(.11, .09, .22, 14),
+    mat(0xC8CCD2, {metalness:.8, roughness:.25}));
+  bucket.position.set(7.85, .56, 3.3); scene.add(bucket);
+  const bottle = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .3, 10), mat(0x1F3A24, {roughness:.3}));
+  bottle.position.set(7.85, .72, 3.3); bottle.rotation.z = .28; scene.add(bottle);
+  const foil = new THREE.Mesh(new THREE.CylinderGeometry(.052, .052, .06, 10), mat(0xD9B65C, {metalness:.7, roughness:.3}));
+  foil.position.set(7.79, .85, 3.3); foil.rotation.z = .28; scene.add(foil);
+  [[7.9, 2.78], [8.0, 2.72]].forEach(([fx, fz], i) => {
+    const flute = new THREE.Mesh(new THREE.CylinderGeometry(.022, .03, .16, 8),
+      new THREE.MeshStandardMaterial({ color:0xDDEBF7, transparent:true, opacity:.4, roughness:.1 }));
+    flute.position.set(fx, .5, fz); scene.add(flute);
+  });
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(.14, .12, .03, 14), mat(0xF5F3EE));
+  plate.position.set(7.7, .47, 2.78); scene.add(plate);
+  [[.03, 0x9FC459], [-.03, .02, 0xC45959], [.01, -.03, 0xE8B45A]].forEach(([ox, oz, fc], i) => {
+    const bite = new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 8), mat(fc));
+    bite.position.set(7.7 + ox, .5, 2.78 + (oz || 0)); scene.add(bite);
+  });
+  // tan club armchair + two floor cushions for extra seats
+  const armchair = new THREE.Group();
+  const aBase = box(.75, .3, .75, 0xB08D57); aBase.position.y = .25; armchair.add(aBase);
+  const aBack = box(.75, .55, .2, 0x96744A); aBack.position.set(0, .62, -.3); armchair.add(aBack);
+  const aArm1 = box(.16, .42, .7, 0x96744A); aArm1.position.set(-.33, .45, 0); armchair.add(aArm1);
+  const aArm2 = aArm1.clone(); aArm2.position.x = .33; armchair.add(aArm2);
+  const aCush = box(.6, .12, .55, 0xCBAF7C); aCush.position.set(0, .45, .03); armchair.add(aCush);
+  armchair.position.set(7.0, 0, 1.35); armchair.rotation.y = -Math.PI/2 + .35;
+  scene.add(armchair);
+  [[0xED93B1, 7.1, 4.55], [0x7F77DD, 6.2, 4.75]].forEach(([cc, px, pz]) => {
+    const cushion = new THREE.Mesh(new THREE.SphereGeometry(.34, 12, 10), mat(cc));
+    cushion.scale.set(1, .42, 1); cushion.position.set(px, .14, pz); cushion.castShadow = true; scene.add(cushion);
+  });
+  // bar cart in the glass corner — bottles & glasses
+  const cart = new THREE.Group();
+  const cTray1 = box(.55, .04, .4, 0x8A6D4A); cTray1.position.y = .55; cart.add(cTray1);
+  const cTray2 = box(.55, .04, .4, 0x8A6D4A); cTray2.position.y = .95; cart.add(cTray2);
+  [[-.24,-.16],[.24,-.16],[-.24,.16],[.24,.16]].forEach(([ox, oz]) => {
+    const post = box(.03, 1.0, .03, 0xB08D57); post.position.set(ox, .5, oz); cart.add(post);
+  });
+  [[-.22, .78], [.22, .78]].forEach(([ox, oy]) => {
+    const wb = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .22, 8), mat(0x2A4A2A, {roughness:.35}));
+    wb.position.set(ox, 1.08, 0); cart.add(wb);
+  });
+  cart.position.set(8.0, 0, 4.3); cart.rotation.y = -.3; scene.add(cart);
+  // arc floor lamp curving over the sofa
+  const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(.18, .22, .06, 14), mat(0x2C2C2A));
+  lampBase.position.set(6.0, .03, 4.5); scene.add(lampBase);
+  const lampPole = box(.05, 2.0, .05, 0x2C2C2A); lampPole.position.set(6.0, 1.03, 4.5); lampPole.rotation.z = -.12; scene.add(lampPole);
+  const lampArm = box(.75, .05, .05, 0x2C2C2A); lampArm.position.set(6.38, 1.98, 4.42); lampArm.rotation.z = .5; scene.add(lampArm);
+  const lampBulb = new THREE.Mesh(new THREE.SphereGeometry(.09, 10, 10),
+    new THREE.MeshStandardMaterial({ color:0xFFE8C0, emissive:0xFFC97A, emissiveIntensity:1.2 }));
+  lampBulb.position.set(6.72, 2.2, 4.4); scene.add(lampBulb);
+  // string lights swagged along the glass wall — city-view fairy lights
+  for(let i = 0; i < 18; i++){
+    const z = .8 + i * .26;
+    const swag = Math.abs(Math.sin((z - .8) / 2.2 * Math.PI)) * .18;
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(.028, 6, 6),
+      new THREE.MeshStandardMaterial({ color:0xFFE2B0, emissive:0xFFD98A, emissiveIntensity:1 }));
+    bulb.position.set(8.4, 2.45 - swag, z); scene.add(bulb);
+  }
   const beanbag = new THREE.Mesh(new THREE.SphereGeometry(.45, 14, 12), mat(0xEF9F27));
   beanbag.scale.set(1, .55, 1); beanbag.position.set(5.4, .22, 4.7); beanbag.castShadow = true;
   scene.add(beanbag);
@@ -1263,27 +1327,101 @@ try {
     }
   })();
 
-  // ---------- kitchenette (moved here from the right side) ----------
+  // ---------- fancy kitchen (marble counter, brass, espresso bar, wine shelf) ----------
+  function marbleTex(){
+    const c = document.createElement("canvas"); c.width = c.height = 256;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#F2EFE9"; ctx.fillRect(0, 0, 256, 256);
+    for(let i = 0; i < 9; i++){
+      ctx.strokeStyle = "rgba(140,142,152," + (.18 + Math.random()*.2) + ")";
+      ctx.lineWidth = 1 + Math.random()*1.6;
+      ctx.beginPath();
+      let x = Math.random()*256, y = 0;
+      ctx.moveTo(x, y);
+      while(y < 256){ x += (Math.random()-.5)*40; y += 18 + Math.random()*22; ctx.lineTo(x, y); }
+      ctx.stroke();
+    }
+    return new THREE.CanvasTexture(c);
+  }
+  function subwayTex(){
+    const c = document.createElement("canvas"); c.width = 256; c.height = 256;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#D8D4CC"; ctx.fillRect(0, 0, 256, 256);
+    const tw = 64, th = 28;
+    for(let r = 0; r*th < 256 + th; r++){
+      for(let col = -1; col*tw < 256 + tw; col++){
+        const off = (r % 2) * tw/2;
+        ctx.fillStyle = ["#F7F4EE","#F2EEE6","#EFEAE1"][(r*5 + col*11 + 300) % 3];
+        ctx.fillRect(col*tw + off + 2, r*th + 2, tw - 4, th - 4);
+      }
+    }
+    return new THREE.CanvasTexture(c);
+  }
   const counter = box(.8, .95, 2.6, 0xF5F3EE);
   counter.position.set(-7.9, .475, 4.0); counter.castShadow = true;
   scene.add(counter);
-  const counterTop = box(.9, .08, 2.7, 0xC9A87C);
-  counterTop.position.set(-7.9, .98, 4.0); scene.add(counterTop);
+  // marble countertop + brass edge + gold handles
+  const counterTop = new THREE.Mesh(new THREE.BoxGeometry(1.0, .08, 2.8),
+    new THREE.MeshStandardMaterial({ map: marbleTex(), roughness:.25 }));
+  counterTop.position.set(-7.9, 1.0, 4.0); scene.add(counterTop);
+  const brassEdge = new THREE.Mesh(new THREE.BoxGeometry(1.03, .035, 2.83),
+    mat(0xB08D57, {metalness:.7, roughness:.3}));
+  brassEdge.position.set(-7.9, .945, 4.0); scene.add(brassEdge);
+  [3.3, 4.0, 4.7].forEach(hz => {
+    const h = box(.035, .26, .04, 0xB08D57); h.position.set(-7.44, .55, hz); scene.add(h);
+  });
+  // subway-tile backsplash on the brick wall
+  const splash = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.9),
+    new THREE.MeshStandardMaterial({ map: subwayTex(), roughness:.4 }));
+  splash.position.set(-8.33, 2.0, 4.0); splash.rotation.y = Math.PI/2; scene.add(splash);
+  // chrome espresso machine with steam wand + cup warmer
   const coffeeMachine = new THREE.Group();
-  const cmBody = box(.5, .55, .4, 0x2C2C2A); cmBody.position.y = 1.35; cmBody.castShadow = true; coffeeMachine.add(cmBody);
-  const cmFace = box(.4, .2, .05, 0x85B7EB); cmFace.position.set(0, 1.25, .21); coffeeMachine.add(cmFace);
-  coffeeMachine.position.set(-7.65, 0, 4.5);
+  const cmBody = box(.5, .5, .42, 0xD9DBDD); cmBody.material = mat(0xD9DBDD, {metalness:.75, roughness:.3});
+  cmBody.position.y = 1.32; cmBody.castShadow = true; coffeeMachine.add(cmBody);
+  const cmBase = box(.52, .1, .44, 0x2C2C2A); cmBase.position.y = 1.05; coffeeMachine.add(cmBase);
+  const cmGroup = box(.3, .12, .1, 0x2C2C2A); cmGroup.position.set(0, 1.14, .22); coffeeMachine.add(cmGroup);
+  const cmPorta = new THREE.Mesh(new THREE.CylinderGeometry(.05, .04, .06, 10), mat(0xB08D57, {metalness:.7, roughness:.3}));
+  cmPorta.rotation.x = Math.PI/2; cmPorta.position.set(0, 1.06, .26); coffeeMachine.add(cmPorta);
+  const cmWand = box(.03, .22, .03, 0x888780); cmWand.position.set(.18, 1.1, .18); cmWand.rotation.z = .3; coffeeMachine.add(cmWand);
+  const cmGauge = new THREE.Mesh(new THREE.CircleGeometry(.04, 12), mat(0xFFFFFF));
+  cmGauge.position.set(-.12, 1.4, .22); coffeeMachine.add(cmGauge);
+  for(let i = 0; i < 3; i++){
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(.045, .035, .07, 8), mat(0xFFFFFF));
+    cup.position.set(-.12 + i*.12, 1.62, 0); coffeeMachine.add(cup);
+  }
+  const cmLed = new THREE.Mesh(new THREE.BoxGeometry(.03, .02, .02),
+    new THREE.MeshStandardMaterial({ color:0xFF3B30, emissive:0xFF3B30, emissiveIntensity:1 }));
+  cmLed.position.set(.2, 1.5, .22); coffeeMachine.add(cmLed);
+  coffeeMachine.position.set(-7.62, 0, 4.5);
   coffeeMachine.rotation.y = Math.PI/2;
   scene.add(coffeeMachine);
   const mug1 = new THREE.Mesh(new THREE.CylinderGeometry(.08, .07, .12, 10), mat(0xED93B1));
-  mug1.position.set(-7.7, 1.08, 3.6); scene.add(mug1);
+  mug1.position.set(-7.7, 1.1, 3.7); scene.add(mug1);
   const mug2 = new THREE.Mesh(new THREE.CylinderGeometry(.08, .07, .12, 10), mat(0x7F77DD));
-  mug2.position.set(-7.5, 1.08, 3.9); scene.add(mug2);
+  mug2.position.set(-7.5, 1.1, 3.95); scene.add(mug2);
   const stool1 = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .55, 12), mat(0x7F77DD));
   stool1.position.set(-6.9, .28, 3.5); stool1.castShadow = true; scene.add(stool1);
   const stool2 = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .55, 12), mat(0x1D9E75));
   stool2.position.set(-6.9, .28, 4.5); stool2.castShadow = true; scene.add(stool2);
-  // open shelves with mugs + a small plant
+  // fruit bowl + pastry dome on the marble
+  const fruitBowl = new THREE.Mesh(new THREE.SphereGeometry(.16, 12, 8, 0, Math.PI*2, 0, Math.PI/2), mat(0x35506B));
+  fruitBowl.rotation.x = Math.PI; fruitBowl.position.set(-7.75, 1.09, 3.35); scene.add(fruitBowl);
+  [[.06, 0xE8A45A], [-.05, .02, 0xC4594A], [.0, -.05, 0x9FC459]].forEach(([fx, fz, fc], i) => {
+    const fr = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 8), mat(fc));
+    fr.position.set(-7.75 + fx, 1.12, 3.35 + (fz || 0)); scene.add(fr);
+  });
+  const cakePlate = new THREE.Mesh(new THREE.CylinderGeometry(.15, .12, .04, 14), mat(0xF5F3EE));
+  cakePlate.position.set(-7.72, 1.06, 4.5); scene.add(cakePlate);
+  [[-.04, .01], [.05, -.03], [.0, .04]].forEach(([cx2, cz2]) => {
+    const roll = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 8), mat(0xD9A85E));
+    roll.scale.set(1, .6, 1); roll.position.set(-7.72 + cx2, 1.13, 4.5 + cz2); scene.add(roll);
+  });
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(.19, 14, 10, 0, Math.PI*2, 0, Math.PI/2),
+    new THREE.MeshStandardMaterial({ color:0xDDEBF7, transparent:true, opacity:.18, roughness:.05 }));
+  dome.position.set(-7.72, 1.08, 4.5); scene.add(dome);
+  const stools3 = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .55, 12), mat(0xED93B1));
+  stools3.position.set(-6.9, .28, 4.0); scene.add(stools3);
+  // open shelves: mugs up top, wine + champagne on the brass rail shelf
   const shelf1 = box(.28, .04, 2.2, 0xC9A87C); shelf1.position.set(-8.1, 1.75, 4.0); scene.add(shelf1);
   const shelf2 = shelf1.clone(); shelf2.position.y = 2.12; scene.add(shelf2);
   [[-8.1, 1.85, 3.4, 0x1D9E75], [-8.1, 1.85, 3.9, 0xEF9F27], [-8.1, 2.22, 4.3, 0x85B7EB], [-8.1, 2.22, 4.7, 0xED93B1]].forEach(([sx, sy, sz, sc]) => {
@@ -1292,6 +1430,39 @@ try {
   });
   const shelfPlant = new THREE.Mesh(new THREE.SphereGeometry(.1, 10, 10), mat(0x1D9E75));
   shelfPlant.scale.set(1, .8, 1); shelfPlant.position.set(-8.1, 2.28, 3.5); scene.add(shelfPlant);
+  const shelf3 = box(.28, .04, 2.2, 0xB08D57); shelf3.position.set(-8.1, 2.62, 4.0); scene.add(shelf3);
+  [[-8.1, 3.35, 0x2A4A2A], [-8.1, 3.75, 0x5A3A1A], [-8.1, 4.15, 0x2A4A2A], [-8.1, 4.55, 0x3A2418], [-8.1, 4.9, 0x2A4A2A]].forEach(([sx, sz, bc]) => {
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .26, 8), mat(bc, {roughness:.3}));
+    b.position.set(sx, 2.77, sz); scene.add(b);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .05, 8), mat(0xD9B65C, {metalness:.7, roughness:.3}));
+    cap.position.set(sx, 2.93, sz); scene.add(cap);
+  });
+  // chalkboard menu
+  (function menuBoard(){
+    const c = document.createElement("canvas"); c.width = 256; c.height = 192;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#1E2422"; ctx.fillRect(0, 0, 256, 192);
+    ctx.strokeStyle = "#8A6D4A"; ctx.lineWidth = 8; ctx.strokeRect(4, 4, 248, 184);
+    ctx.fillStyle = "#EFE9DA"; ctx.font = "bold 22px 'Segoe UI'"; ctx.textAlign = "center";
+    ctx.fillText("TODAY", 128, 34);
+    ctx.font = "16px 'Segoe UI'";
+    ["Kopi Susu", "Espresso", "Croissant", "Mie Goreng", "Champagne"].forEach((item, i) => {
+      ctx.fillText(item, 128, 66 + i*24);
+    });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.0, .75),
+      new THREE.MeshStandardMaterial({ map:new THREE.CanvasTexture(c), roughness:.9 }));
+    m.position.set(-8.33, 2.0, 2.72); m.rotation.y = Math.PI/2; scene.add(m);
+  })();
+  // brass pendants over the counter
+  [3.5, 4.5].forEach(pz => {
+    const rod = box(.02, .9, .02, 0x444441); rod.position.set(-7.5, 4.0, pz); scene.add(rod);
+    const shade = new THREE.Mesh(new THREE.CylinderGeometry(.12, .22, .2, 14, 1, true),
+      mat(0xB08D57, {metalness:.7, roughness:.3, side:THREE.DoubleSide}));
+    shade.position.set(-7.5, 3.5, pz); scene.add(shade);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 10),
+      new THREE.MeshStandardMaterial({ color:0xFFE8B0, emissive:0xFFD98A, emissiveIntensity:1 }));
+    bulb.position.set(-7.5, 3.42, pz); scene.add(bulb);
+  });
 
   // pendant lamps over the meeting rug
   [[-0.7, -0.1], [0.5, 0.9], [1.7, -0.1]].forEach(([px, pz]) => {
@@ -1723,7 +1894,8 @@ try {
     cooler:{x:5.6, z:-4.4},
     lounge:{x:3.4, z:3.1},
     kitchen:{x:-6.9, z:4.0},
-    vinyl:{x:-7.0, z:-1.0}
+    vinyl:{x:-7.0, z:-1.0},
+    chill:{x:6.1, z:3.0}    // cozy city-view corner
   };
   // ---------- furniture collision ----------
   const OBSTACLES = [
@@ -1731,8 +1903,10 @@ try {
     {x:-0.4, z:3.3, hw:1.1, hd:.7},      // Reed's desk
     {x:1.6, z:3.3, hw:1.1, hd:.7},       // boss desk
     {x:1.6, z:-2.6, hw:1.1, hd:.7},      // free desk
-    {x:7.35, z:1.0, hw:.6, hd:1.15},     // sofa (right side, by the glass wall)
-    {x:6.4, z:1.0, hw:.65, hd:.42},      // coffee table
+    {x:7.0, z:3.0, hw:.5, hd:1.1},       // sofa — city-view corner, facing the glass
+    {x:7.85, z:3.0, hw:.35, hd:.45},     // round coffee table
+    {x:7.0, z:1.35, hw:.5, hd:.5},       // tan armchair
+    {x:8.0, z:4.3, hw:.3, hd:.3},        // bar cart
     {x:-7.9, z:4.0, hw:.55, hd:1.45},    // kitchenette (left wall)
     {x:-6.9, z:3.5, hw:.4, hd:.4},       // stool
     {x:-6.9, z:4.5, hw:.4, hd:.4},       // stool
@@ -1907,14 +2081,15 @@ try {
             restroomTrip(ch);
           } else {
             let spot;
-            if(VINYL_ON && Math.random() < .5){
+            if(VINYL_ON && Math.random() < .45){
               spot = SPOTS.vinyl;
             } else {
-              const spots = Object.values(SPOTS);
-              spot = spots[Math.floor(Math.random()*spots.length)];
+              const pool = [SPOTS.chill, SPOTS.chill, SPOTS.lounge, SPOTS.kitchen, SPOTS.cooler];
+              spot = pool[Math.floor(Math.random()*pool.length)];
             }
+            const linger = (spot === SPOTS.chill || spot === SPOTS.vinyl) ? 12 + Math.random()*10 : 6 + Math.random()*8;
             walkTo(ch, spot, () => { ch.state="roam"; ch.baseFace = g.rotation.y;
-              ch.nextAt = t + (VINYL_ON ? 14 + Math.random()*12 : 6 + Math.random()*8); });
+              ch.nextAt = t + (VINYL_ON ? linger + 6 : linger); });
           }
         }
       }
@@ -2057,7 +2232,15 @@ try {
     [ ["boss","reed","Reed — walk me through batch 1. Where are we?"],
       ["reed","boss","B1-01 and B1-03 are in cut, B1-02 waits on Julian's overlays, B1-04 and B1-05 are staged."],
       ["boss","reed","TikTok's covered, so the bottleneck is the YouTube and IG accounts. That one's mine."],
-      ["reed","boss","Tonight, boss. TikTok can even post B1-01 first while the other two catch up."] ]
+      ["reed","boss","Tonight, boss. TikTok can even post B1-01 first while the other two catch up."] ],
+    [ ["laufey","sigrid","Have you sat in the new corner yet? The sofa faces the city lights now."],
+      ["sigrid","laufey","Twice today. Coffee, blanket vibes, whole skyline — best break spot in the studio."],
+      ["laufey","sigrid","And there's champagne on the table. The boss said we could?"],
+      ["sigrid","laufey","For launches. But don't tell the budget spreadsheet."] ],
+    [ ["ian","joel","Joel — the kitchen got a marble counter and an espresso machine??"],
+      ["joel","ian","And a steam wand. I pulled two shots already, I'm basically a barista now."],
+      ["ian","joel","There's a chalkboard menu. Boss went full café owner on us."],
+      ["joel","ian","Croissants are under the glass dome. Fair warning: I called the last one."] ]
   ];
   const FREE_THREADS = [
     [ ["joel","laufey","Okay Laufey, confession — my farm in that cozy game now has five-star pumpkins."],
