@@ -2035,6 +2035,7 @@ try {
 
   function updateChar(ch, t, dt){
     const g = ch.g;
+    if(ch.state !== "walk") ch.walkSecs = 0;
     const isBoss = ch.m.id === "boss";
     if(ch.paused){
       const s = ch.sit || 0;
@@ -2046,6 +2047,7 @@ try {
       return;
     }
     if(ch.state === "walk"){
+      ch.walkSecs = (ch.walkSecs || 0) + dt;
       const dx = ch.target.x - g.position.x, dz = ch.target.z - g.position.z;
       const d = Math.hypot(dx, dz);
       if(d < .1){
@@ -2171,8 +2173,8 @@ try {
           // humans mostly STAY at their desk: long shifts, occasional short breaks
           if(!isBoss && Math.random() < .42){
             ch.workUntil = t + 35 + Math.random()*55;   // not done yet — keep working, stay seated
-          } else if(!isBoss && Math.random() < .18){
-            restroomTrip(ch);
+          } else if(!isBoss && Math.random() < .18 && restroomTrip(ch)){
+            // restroom — handled by restroomTrip
           } else if(!isBoss && Math.random() < .5 && takeSeatBreak(ch)){
             // seated — handled by takeSeatBreak
           } else {
@@ -2599,7 +2601,7 @@ try {
   //  a) the nav pills open other pages in NEW tabs (this tab keeps simulating), and
   //  b) on pagehide we snapshot crew positions/states + chat history; a reload
   //     resumes the room instead of respawning it.
-  const SNAP_KEY = "kshq_office_snap_v1";
+  const SNAP_KEY = "kshq_office_snap_v2";   // v2: v1 snapshots came from the buggy NaN/wall era — discard them
   function saveSnap(){
     try{
       const data = {
@@ -2610,7 +2612,7 @@ try {
           z: +c.g.position.z.toFixed(2),
           ry: +c.g.rotation.y.toFixed(2),
           state: c.state === "walk" ? "roam" : c.state
-        })),
+        })).filter(cs => isFinite(cs.x) && isFinite(cs.z)),   // never save broken coordinates
         chat: Array.from(chatList.children).slice(-25).map(li => li.innerHTML)
       };
       sessionStorage.setItem(SNAP_KEY, JSON.stringify(data));
@@ -2628,7 +2630,11 @@ try {
       let n = 0;
       (d.chars || []).forEach(cs => {
         const c = charsById[cs.id];
-        if(!c || collides(cs.x, cs.z)) return;
+        if(!c) return;
+        // refuse to restore garbage: NaN or out-of-bounds positions spawn at the desk instead
+        if(!isFinite(cs.x) || !isFinite(cs.z) ||
+           cs.x < -8.8 || cs.x > 8.8 || cs.z < -9.3 || cs.z > 5.9) return;
+        if(collides(cs.x, cs.z)) return;
         c.g.position.x = cs.x; c.g.position.z = cs.z;
         c.g.rotation.y = cs.ry || 0;
         if(cs.state === "work"){
@@ -2651,9 +2657,37 @@ try {
     }catch(e){}
   }
 
+  // ---------- crew self-heal ----------
+  // nobody is allowed to go missing: if a char has broken/out-of-bounds coordinates, or is
+  // standing inside furniture while roaming, for 3 checks in a row (~30s), they come home.
+  function healthCheck(){
+    chars.forEach(c => {
+      const p = c.g.position;
+      const bad = !isFinite(p.x) || !isFinite(p.z) ||
+                  p.x < -8.8 || p.x > 8.8 || p.z < -9.5 || p.z > 5.9 ||
+                  (c.state === "roam" && !c.resting && !c.seatHold && collides(p.x, p.z));
+      if(bad){
+        c.healMiss = (c.healMiss || 0) + 1;
+        if(c.healMiss > 2){
+          c.g.position.set(c.desk.x, 0, c.desk.z);
+          c.g.rotation.y = c.desk.face;
+          c.state = "work"; c.sit = 1;
+          c.resting = false; c.seatHold = null; c.pendingSeat = null;
+          c.paused = false; c.target = null; c.walkSecs = 0; c.healMiss = 0;
+          if(c.cup) c.cup.visible = false;
+          c.workUntil = clock.elapsedTime + 30 + Math.random()*40;
+          chatNote(`<b style="color:#F6C453">office</b> → ${byId[c.m.id].name} is back at their desk (self-heal)`);
+        }
+      } else c.healMiss = 0;
+    });
+  }
+  setInterval(healthCheck, 10000);
+
   // ---------- restroom trips ----------
   // out the entry door, down the hallway, into the restroom at the west end
   function restroomTrip(ch){
+    // max 2 crew out at once — the room should never look half-empty
+    if(chars.filter(c => c.resting).length >= 2) return false;
     ch.resting = true;
     if(Math.random() < .4)
       chatNote(`<b style="color:${byId[ch.m.id].css}">restroom</b> → hallway: ${byId[ch.m.id].name} slipped off to the restroom`);
@@ -3001,7 +3035,7 @@ try {
         pe.textContent = JSON.stringify({ t: +t.toFixed(1),
           nan: (window.__nan || []).slice(0, 8),
           crew: chars.map(c => ({
-          id: c.m.id, x: +c.g.position.x.toFixed(2), z: +c.g.position.z.toFixed(2),
+          id: c.m.id, x: +c.g.position.x.toFixed(2), z: +c.g.position.z.toFixed(2), ws: +(c.walkSecs||0).toFixed(1),
           st: c.resting ? "resting" : (c.seatHold ? "seated" : c.state)
         })) });
       }catch(e){ /* probe must never break the sim */ }
