@@ -200,12 +200,12 @@ import * as THREE from "three";
 import { OrbitControls } from "./libs/three/OrbitControls.js";
 
 const TEAM = [
-  { id:"alex", name:"Alex Turner", role:"Lyricist · scripts & stories", color:0x2C2C2A, css:"#2C2C2A",
+  { id:"alex", name:"Alex Turner", role:"Idea scout & scriptwriter · trends & rhymes", color:0x2C2C2A, css:"#2C2C2A",
     outfit:{ legs:0x3C3E52, hair:"pompadour", hairColor:0x4A3728, shades:true, shoes:"converse", shoeColor:0xA32D2D },
     status:"working", stLabel:"Working",
-    task:"Drafting 2 pilot concepts: \"Color Day\" and \"Count the Ducks\"",
-    desc:"Head of the writing desk. Alex turns episode ideas into scripts with a lyricist's rhythm: simple, singable, repeatable — lines kids chant back at the screen. Drafts land on your desk for approval.",
-    outs:["Episode concepts & titles","Scripts","Shot lists"],
+    task:"Weekly trend scan — YouTube Kids charts & Shorts hashtags (for patterns, never copies)",
+    desc:"The idea engine. Alex scans what's hitting in kids' content this month — YouTube Kids charts, Shorts hashtags, competitor channels — extracts the winning PATTERN (topic, hook, song structure), then turns it into original rhyme sheets for our own characters. Same proven topic is fine; same melody or lines is banned.",
+    outs:["Weekly trend & idea sheet","Rhyme sheets per clip","Titles & descriptions"],
     seat:{x:-4.0,z:-0.85,face:Math.PI}, bench:true },
   { id:"julian", name:"Julian Casablancas", role:"Visual artist · characters & worlds", color:0xD3D1C7, css:"#8A8880",
     outfit:{ legs:0x444441, hair:"messy", hairColor:0x2C2C2A, shades:true, shoes:"vans-checker", shoeColor:0x1A1A18 },
@@ -1000,7 +1000,7 @@ try {
       // footer band
       ctx.fillStyle = "rgba(10,16,26,0.85)"; ctx.fillRect(0, 458, 1024, 54);
       ctx.font = "600 17px 'Segoe UI'"; ctx.fillStyle = "#7FA8C4"; ctx.textAlign = "left";
-      ctx.fillText("EP 01 · COUNT THE DUCKS — PILOT IN PRODUCTION", 28, 486);
+      ctx.fillText("CLIP 01-04 IN PRODUCTION · DUCKS / COLOR DAY / COLOR HUNT / WASH WASH WASH", 28, 486);
       ctx.fillStyle = CY; ctx.textAlign = "right";
       ctx.fillText("CREW: 8 ONLINE", 996, 486);
       // scanline sweep

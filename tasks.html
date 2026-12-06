@@ -160,27 +160,33 @@ const CREW = [
 ];
 const ST_ORDER = ["todo","doing","blocked","done"];
 const ST_LABEL = {todo:"To do", doing:"Doing", blocked:"Blocked", done:"Done"};
-const KEY = "kshq_tasks_v1";
+const KEY = "kshq_tasks_v2";
 
 // seed — the real pilot pipeline
 function seed(){
   return [
-    {id:1,  ep:"EP 01", title:"Lock pilot concept — Count the Ducks",            stage:"Script",     who:"alex",   st:"done",   due:"2026-12-01"},
-    {id:2,  ep:"EP 01", title:"EP01 script draft 2 — counting beats 1-5",        stage:"Script",     who:"alex",   st:"doing",  due:"2026-12-08"},
-    {id:3,  ep:"EP 01", title:"Boss sign-off on EP01 script",                    stage:"Script",     who:"boss",   st:"todo",   due:"2026-12-09"},
-    {id:4,  ep:"EP 01", title:"Duck character design sheet (mom + 5 ducklings)", stage:"Assets",     who:"julian", st:"doing",  due:"2026-12-10"},
-    {id:5,  ep:"EP 01", title:"Style guide v1 — flat & cute, round shapes",      stage:"Assets",     who:"julian", st:"blocked",due:"2026-12-09"},
-    {id:6,  ep:"EP 01", title:"Storyboard EP01 — 12 shots",                      stage:"Storyboard", who:"sigrid", st:"todo",   due:"2026-12-12"},
-    {id:7,  ep:"EP 01", title:"Animatic EP01 with timing",                       stage:"Animation",  who:"sigrid", st:"todo",   due:"2026-12-15"},
-    {id:8,  ep:"EP 01", title:"Theme hook — 4 notes, 2 tempos",                  stage:"Music",      who:"joel",   st:"doing",  due:"2026-12-09"},
-    {id:9,  ep:"EP 01", title:"Counting SFX pack (quacks 1-5)",                  stage:"Music",      who:"joel",   st:"todo",   due:"2026-12-14"},
-    {id:10, ep:"EP 01", title:"Scratch vocal track — count-along",               stage:"Vocals",     who:"laufey", st:"todo",   due:"2026-12-13"},
-    {id:11, ep:"EP 01", title:"Thumbnail draft A/B — duck pond",                 stage:"Thumbnail",  who:"ian",    st:"todo",   due:"2026-12-16"},
-    {id:12, ep:"EP 01", title:"Title + metadata + age tags",                     stage:"Upload",     who:"ian",    st:"todo",   due:"2026-12-17"},
-    {id:13, ep:"Channel", title:"Production schedule v1 — Dec sprint",           stage:"Script",     who:"reed",   st:"doing",  due:"2026-12-07"},
-    {id:14, ep:"Channel", title:"Upload checklist + kids-compliance check",      stage:"Upload",     who:"reed",   st:"todo",   due:"2026-12-18"},
-    {id:15, ep:"EP 02", title:"Outline EP02 — Color Day",                        stage:"Script",     who:"alex",   st:"todo",   due:"2026-12-20"},
-    {id:16, ep:"EP 02", title:"Color palette test scenes",                       stage:"Assets",     who:"julian", st:"todo",   due:"2026-12-22"}
+    {id:1,  ep:"Channel",  title:"Weekly trend scan — YouTube Kids charts + Shorts hashtags (patterns, not copies)", stage:"Script",     who:"alex",   st:"doing",  due:"2026-12-07"},
+    {id:2,  ep:"Channel",  title:"Idea sheet v1 — 10 ideas, 4 pillars approved by Leon",                            stage:"Script",     who:"alex",   st:"done",   due:"2026-12-06"},
+    {id:3,  ep:"Channel",  title:"Dec sprint plan — 4-clip buffer before any public schedule",                      stage:"Script",     who:"reed",   st:"doing",  due:"2026-12-07"},
+    {id:4,  ep:"CLIP 01", title:"Rhyme sheet — \"Count the Ducks\" (≤90s, chant hook, counts 1-5)",                 stage:"Script",     who:"alex",   st:"doing",  due:"2026-12-09"},
+    {id:5,  ep:"CLIP 01", title:"Gate 1 — Leon signs the rhyme sheet",                                              stage:"Script",     who:"boss",   st:"todo",   due:"2026-12-10"},
+    {id:6,  ep:"CLIP 01", title:"Duck character design sheet (mom + 5 ducklings) + library entry",                  stage:"Assets",     who:"julian", st:"doing",  due:"2026-12-11"},
+    {id:7,  ep:"CLIP 01", title:"Storyboard CLIP 01 — 8-10 panels",                                                 stage:"Storyboard", who:"sigrid", st:"todo",   due:"2026-12-13"},
+    {id:8,  ep:"CLIP 01", title:"Animatic CLIP 01 → Gate 2 (Leon signs)",                                           stage:"Animation",  who:"sigrid", st:"todo",   due:"2026-12-16"},
+    {id:9,  ep:"CLIP 01", title:"Duck-count melody on theme DNA + quack SFX 1-5",                                   stage:"Music",      who:"joel",   st:"doing",  due:"2026-12-12"},
+    {id:10, ep:"CLIP 01", title:"Count-along vocal take (starts after Gate 1)",                                    stage:"Vocals",     who:"laufey", st:"todo",   due:"2026-12-15"},
+    {id:11, ep:"CLIP 01", title:"Thumbnail A/B — duck pond, 2 colors, faces only",                                 stage:"Thumbnail",  who:"ian",    st:"todo",   due:"2026-12-17"},
+    {id:12, ep:"CLIP 01", title:"Metadata pack + upload slot (after Gate 3 final cut)",                            stage:"Upload",     who:"ian",    st:"todo",   due:"2026-12-18"},
+    {id:13, ep:"CLIP 02", title:"Rhyme sheet — \"Color Day\" (3 colors, paint visuals)",                           stage:"Script",     who:"alex",   st:"todo",   due:"2026-12-11"},
+    {id:14, ep:"CLIP 02", title:"Color palette test scenes + style guide v1 (flat, round, cute)",                  stage:"Assets",     who:"julian", st:"blocked",due:"2026-12-12"},
+    {id:15, ep:"CLIP 02", title:"Melody demo — paint-stirring hook",                                               stage:"Music",      who:"joel",   st:"todo",   due:"2026-12-15"},
+    {id:16, ep:"CLIP 03", title:"Rhyme sheet — \"Color Hunt\" (call-and-response: find something red!)",           stage:"Script",     who:"alex",   st:"todo",   due:"2026-12-14"},
+    {id:17, ep:"CLIP 03", title:"Interact design — pause-and-answer beats for Shorts",                             stage:"Storyboard", who:"sigrid", st:"todo",   due:"2026-12-18"},
+    {id:18, ep:"CLIP 04", title:"Rhyme sheet — \"Wash Wash Wash\" (handwashing utility song)",                     stage:"Script",     who:"alex",   st:"todo",   due:"2026-12-16"},
+    {id:19, ep:"CLIP 04", title:"Bathroom set + bubbles asset pack",                                               stage:"Assets",     who:"julian", st:"todo",   due:"2026-12-19"},
+    {id:20, ep:"Channel",  title:"Channel setup — art, playlists (Numbers/Colors), upload template",                stage:"Upload",     who:"ian",    st:"todo",   due:"2026-12-21"},
+    {id:21, ep:"Channel",  title:"Kids-compliance checklist — made-for-kids flag, COPPA-safe metadata",             stage:"Upload",     who:"reed",   st:"todo",   due:"2026-12-20"},
+    {id:22, ep:"Channel",  title:"Buffer goal — 4 finished clips before first public upload",                       stage:"Upload",     who:"boss",   st:"todo",   due:"2027-01-10"}
   ];
 }
 function load(){
