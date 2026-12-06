@@ -1138,6 +1138,29 @@ try {
     }
     wallVinyl(0x1D9E75, -1.9);
     wallVinyl(0xE8C36A, -0.6);
+    // neon motto above the music corner — the studio never sleeps
+    (function neonMotto(){
+      const c = document.createElement("canvas"); c.width = 1024; c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, 1024, 128);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      // glow layers: fat blurred-look pass, then hot core
+      ctx.font = "bold 62px 'Segoe UI'";
+      ctx.shadowColor = "#39D6FF"; ctx.shadowBlur = 26;
+      ctx.fillStyle = "rgba(57,214,255,.55)";
+      ctx.fillText("THE STUDIO NEVER SLEEPS", 512, 66);
+      ctx.fillText("THE STUDIO NEVER SLEEPS", 512, 66);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#DFF7FF";
+      ctx.fillText("THE STUDIO NEVER SLEEPS", 512, 66);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(3.4, .42),
+        new THREE.MeshBasicMaterial({ map:new THREE.CanvasTexture(c), transparent:true, depthWrite:false }));
+      m.position.set(-8.28, 3.85, -2.8); m.rotation.y = Math.PI/2;
+      scene.add(m);
+      const nl = new THREE.PointLight(0x39D6FF, .5, 3.5, 2);
+      nl.position.set(-7.7, 3.8, -2.8);
+      scene.add(nl);
+    })();
     // console sideboard — walnut + steel legs
     const con = box(.55, .6, 2.4, 0x5C4632); con.position.set(-7.95, .45, -1.0); con.castShadow = true; scene.add(con);
     const conTop = box(.65, .06, 2.5, 0x22201E); conTop.position.set(-7.9, .78, -1.0); scene.add(conTop);
