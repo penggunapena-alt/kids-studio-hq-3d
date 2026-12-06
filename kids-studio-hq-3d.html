@@ -1233,10 +1233,46 @@ try {
   // ---------- desks & devices ----------
   const SILVER = 0xC8CCD2, SCREEN = 0xDDEBF7;
 
-  // laptop screens glow when the owner is actually working, go dark when away
-  const LAPTOPS = {};          // ownerId -> {mat, tint, on}
+  // devices glow when the owner is actually working, go dark when away.
+  // Each device gets: a lit screen texture, a soft additive glow sprite visible
+  // from ANY camera angle, and (laptops only) a small point light that spills
+  // onto the desk — so Leon can see at a glance who is working.
+  const WORKLIGHTS = [];       // {screenMat, glowMat, light, tint, on} — one per device
   const SCREEN_ON_CACHE = {};
+  const GLOW_TEX_CACHE = {};
   let SCREEN_OFF_TEX = null;
+  function glowTex(hex){
+    if(GLOW_TEX_CACHE[hex]) return GLOW_TEX_CACHE[hex];
+    const c = document.createElement("canvas"); c.width = c.height = 128;
+    const x = c.getContext("2d");
+    const tint = "#" + hex.toString(16).padStart(6, "0");
+    const g = x.createRadialGradient(64, 64, 4, 64, 64, 62);
+    g.addColorStop(0, "rgba(255,255,255,.95)");
+    g.addColorStop(.3, tint + "B4");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c);
+    GLOW_TEX_CACHE[hex] = t;
+    return t;
+  }
+  function registerDevice(ownerId, screenMat, g, glowPos, light){
+    const m = TEAM.find(t => t.id === ownerId);
+    if(!m) return;
+    const gtex = glowTex(m.color);
+    const glowMat = new THREE.SpriteMaterial({ map: gtex, transparent: true,
+      blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 });
+    const sprite = new THREE.Sprite(glowMat);
+    sprite.scale.set(.75, .75, 1);
+    sprite.position.copy(glowPos);
+    g.add(sprite);
+    let lightRef = null;
+    if(light){
+      lightRef = new THREE.PointLight(m.color, 0, 1.6, 2);
+      lightRef.position.copy(glowPos).add(new THREE.Vector3(0, .12, 0));
+      g.add(lightRef);
+    }
+    WORKLIGHTS.push({ screenMat, glowMat, light: lightRef, tint: m.color, owner: ownerId, on: null });
+  }
   function screenTex(on, tintHex){
     const c = document.createElement("canvas"); c.width = 256; c.height = 160;
     const x = c.getContext("2d");
@@ -1284,21 +1320,19 @@ try {
     g.position.set(px, .84, pz);
     g.rotation.y = rotY;
     parent.add(g);
-    if(ownerId){
-      const m = TEAM.find(t => t.id === ownerId);
-      if(m) LAPTOPS[ownerId] = { mat: displayMat, tint: m.color, on: null };
-    }
+    if(ownerId) registerDevice(ownerId, displayMat, g, new THREE.Vector3(0, .34, .1), true);
     return g;
   }
 
-  function ipad(parent, px, pz, screenColor, rotY){
+  function ipad(parent, px, pz, rotY, ownerId){
     const g = new THREE.Group();
     const dock = box(.32, .05, .2, SILVER);
     dock.position.y = .025; g.add(dock);
     const slab = new THREE.Group();
     const body = box(.3, .24, .02, 0x2C2C2A);
     body.position.y = .14; slab.add(body);
-    const disp = box(.26, .2, .01, screenColor);
+    const dispMat = new THREE.MeshBasicMaterial({ map: SCREEN_OFF_TEX });
+    const disp = new THREE.Mesh(new THREE.BoxGeometry(.26, .2, .01), dispMat);
     disp.position.set(0, .14, .012); slab.add(disp);
     slab.position.set(0, .05, -.02);
     slab.rotation.x = -.5;
@@ -1306,6 +1340,7 @@ try {
     g.position.set(px, .84, pz);
     g.rotation.y = rotY;
     parent.add(g);
+    if(ownerId) registerDevice(ownerId, dispMat, g, new THREE.Vector3(0, .42, .1), false);
     return g;
   }
 
@@ -1339,7 +1374,7 @@ try {
       const plantBall = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 8), mat(0x97C459));
       plantBall.position.set(.62, .99, -.32); g.add(plantBall);
       macbook(g, 0, .1, 0, m.id);
-      if(PAD_OWNERS.has(m.id)) ipad(g, .58, .18, PAD_COLORS[m.id] || 0xED93B1, -.25);
+      if(PAD_OWNERS.has(m.id)) ipad(g, .58, .18, -.25, m.id);
       const mug = new THREE.Mesh(new THREE.CylinderGeometry(.07,.06,.12,10),
         mat([0xED93B1,0x7F77DD,0x1D9E75,0xEF9F27][m.idx % 4]));
       mug.position.set(-.6, .9, .3); g.add(mug);
@@ -1402,7 +1437,7 @@ try {
     macbook(bench, lx, lz, south ? 0 : Math.PI, m.id);
     if(PAD_OWNERS.has(m.id)){
       const dir = (padFlip++ % 2 === 0) ? 1 : -1;
-      ipad(bench, lx + dir*.52, lz, PAD_COLORS[m.id] || 0xED93B1, (south ? 0 : Math.PI) + dir*.2);
+      ipad(bench, lx + dir*.52, lz, (south ? 0 : Math.PI) + dir*.2, m.id);
     }
     const mug = new THREE.Mesh(new THREE.CylinderGeometry(.07,.06,.12,10),
       mat([0xED93B1,0x7F77DD,0x1D9E75,0xEF9F27][m.idx % 4]));
@@ -2127,18 +2162,22 @@ try {
     updateStreet(t, dt);
     updateWorld(dt);
     updateChat(t);
-    // laptop screens: lit while the owner works, dark when they step away
-    for(const oid in LAPTOPS){
-      const lt = LAPTOPS[oid], c = charsById[oid];
+    // device screens: lit while the owner works, dark when they step away
+    for(const w of WORKLIGHTS){
+      const c = charsById[w.owner];
       if(!c) continue;
       const on = c.state === "work";
-      if(lt.on !== on){
-        lt.on = on;
+      if(w.on !== on){
+        w.on = on;
         if(on){
-          if(!SCREEN_ON_CACHE[oid]) SCREEN_ON_CACHE[oid] = screenTex(true, lt.tint);
-          lt.mat.map = SCREEN_ON_CACHE[oid];
+          if(!SCREEN_ON_CACHE[w.owner]) SCREEN_ON_CACHE[w.owner] = screenTex(true, w.tint);
+          w.screenMat.map = SCREEN_ON_CACHE[w.owner];
+          w.glowMat.opacity = .85;
+          if(w.light) w.light.intensity = .9;
         } else {
-          lt.mat.map = SCREEN_OFF_TEX;
+          w.screenMat.map = SCREEN_OFF_TEX;
+          w.glowMat.opacity = 0;
+          if(w.light) w.light.intensity = 0;
         }
       }
     }
