@@ -239,7 +239,7 @@ const TEAM = [
   { id:"ian", name:"Ian Brown", role:"Channel ops · packaging & QA", color:0x639922, css:"#639922",
     outfit:{ legs:0x27500A, hair:"bucket", hairColor:0x27500A, shades:true, shoes:"docs", shoeColor:0x1A1A18 },
     status:"review", stLabel:"Blocked — accounts",
-    task:"Staging B1-01 — BLOCKED until the backyardbreaks_ accounts are live (Leon's desk)",
+    task:"Staging B1-01 for TikTok — still blocked on the YouTube Shorts + IG accounts (Leon's desk)",
     desc:"The cool head running channel ops. Ian cuts the teasers, mocks thumbnails, tunes titles, and runs the pre-upload checklist (made-for-kids flag, COPPA-safe metadata) before anything reaches your desk.",
     outs:["Thumbnails & teasers","Titles & metadata","Pre-upload QA checklist"],
     seat:{x:-1.0,z:-4.35,face:0}, bench:true },
@@ -1001,7 +1001,7 @@ try {
       // footer band
       ctx.fillStyle = "rgba(10,16,26,0.85)"; ctx.fillRect(0, 458, 1024, 54);
       ctx.font = "600 17px 'Segoe UI'"; ctx.fillStyle = "#7FA8C4"; ctx.textAlign = "left";
-      ctx.fillText("CAMP 01 · BATCH 1 — 5 CLIPS IN EDIT · B1-01 FIRST POST WAITS ON BYB ACCOUNTS", 28, 486);
+      ctx.fillText("CAMP 01 · BATCH 1 — 5 CLIPS IN EDIT · TIKTOK READY · B1-01 WAITS ON YT+IG ACCOUNTS", 28, 486);
       ctx.fillStyle = CY; ctx.textAlign = "right";
       ctx.fillText("CREW: 8 ONLINE", 996, 486);
       // scanline sweep
@@ -1892,8 +1892,8 @@ try {
       ["reed","sigrid","Perfect. Host audio stays untouched — scrubbing it is an instant reject."],
       ["sigrid","reed","Export tonight, 1080×1920, vertical. Overlay text lands two seconds in."],
       ["reed","sigrid","Flag me when the rough is up. I gate it before it goes anywhere near Ian."] ],
-    [ ["ian","reed","Reed, I can't stage B1-01 — the backyardbreaks_ account isn't live yet."],
-      ["reed","ian","That one's on the boss's desk: logo, approved bio, Whatnot linktree."],
+    [ ["ian","reed","Reed, TikTok's locked for the campaign, but the YouTube and IG accounts aren't live yet."],
+      ["reed","ian","Those two are on the boss's desk: backyardbreaks_ handle, logo, approved bio, Whatnot linktree."],
       ["ian","reed","I'll ping him. The posting window is US evening — we can't miss it twice."],
       ["reed","ian","He knows. The real bottleneck this week is his, not ours."] ],
     [ ["alex","reed","Alex here — trend scan done. Money and reaction hooks are dominating shorts right now."],
@@ -1914,8 +1914,8 @@ try {
       ["reed","laufey","Inside the 3–5 limit. Reed signs, then they're staged for Ian."] ],
     [ ["boss","reed","Reed — walk me through batch 1. Where are we?"],
       ["reed","boss","B1-01 and B1-03 are in cut, B1-02 waits on Julian's overlays, B1-04 and B1-05 are staged."],
-      ["boss","reed","So the real bottleneck is the BYB accounts. That one's mine."],
-      ["reed","boss","Tonight, boss. The moment they're live, B1-01 posts in the US window."] ]
+      ["boss","reed","TikTok's covered, so the bottleneck is the YouTube and IG accounts. That one's mine."],
+      ["reed","boss","Tonight, boss. TikTok can even post B1-01 first while the other two catch up."] ]
   ];
   const FREE_THREADS = [
     [ ["joel","laufey","Okay Laufey, confession — my farm in that cozy game now has five-star pumpkins."],
@@ -1976,11 +1976,11 @@ try {
             ["boss","laufey","Good. Missing tags is their number-one reject reason."],
             ["laufey","boss","Four tags each — mention plus three hashtags, inside the limit."]],
     ian:   [["boss","ian","Ian — what's blocking channel ops?"],
-            ["ian","boss","The backyardbreaks_ accounts, boss. They don't exist yet."],
+            ["ian","boss","TikTok's done, boss. Still missing the YouTube Shorts + IG accounts."],
             ["ian","boss","Logo, approved bio and the Whatnot linktree — that's your call."],
             ["boss","ian","I'll set them up tonight. Nothing posts until they're live."]],
     reed:  [["boss","reed","Reed — where's the bottleneck in batch 1?"],
-            ["reed","boss","Two, boss. Julian's overlays, and the BYB accounts on your desk."],
+            ["reed","boss","Two, boss. Julian's overlays, and the YouTube + IG accounts on your desk. TikTok's handled."],
             ["reed","boss","Everything else flows: Sigrid cuts, captions are signed, Ian stages."],
             ["boss","reed","Then I take the accounts tonight and push Julian. Keep the proof forms warm."]]
   };
