@@ -160,7 +160,7 @@ const CREW = [
 ];
 const ST_ORDER = ["todo","doing","blocked","done"];
 const ST_LABEL = {todo:"To do", doing:"Doing", blocked:"Blocked", done:"Done"};
-const KEY = "kshq_tasks_v2";
+const KEY = "kshq_tasks_v3";
 
 // seed — the real pilot pipeline
 function seed(){
@@ -186,7 +186,18 @@ function seed(){
     {id:19, ep:"CLIP 04", title:"Bathroom set + bubbles asset pack",                                               stage:"Assets",     who:"julian", st:"todo",   due:"2026-12-19"},
     {id:20, ep:"Channel",  title:"Channel setup — art, playlists (Numbers/Colors), upload template",                stage:"Upload",     who:"ian",    st:"todo",   due:"2026-12-21"},
     {id:21, ep:"Channel",  title:"Kids-compliance checklist — made-for-kids flag, COPPA-safe metadata",             stage:"Upload",     who:"reed",   st:"todo",   due:"2026-12-20"},
-    {id:22, ep:"Channel",  title:"Buffer goal — 4 finished clips before first public upload",                       stage:"Upload",     who:"boss",   st:"todo",   due:"2027-01-10"}
+    {id:22, ep:"Channel",  title:"Buffer goal — 4 finished clips before first public upload",                       stage:"Upload",     who:"boss",   st:"todo",   due:"2027-01-10"},
+    {id:23, ep:"CAMP 01", title:"Set up dedicated Backyard Breaks accounts (TikTok/IG/Shorts) — handle, official logo, approved bio + Whatnot link", stage:"Upload", who:"boss", st:"todo", due:"2026-12-08"},
+    {id:24, ep:"CAMP 01", title:"Campaign compliance checklist from Master Clipper SOP — tags, length, 9:16, US 50%, proof rules", stage:"Script", who:"reed", st:"done", due:"2026-12-06"},
+    {id:25, ep:"CAMP 01", title:"Pick first 5 clips from Clip Context Tracker — prioritize 1/1, $10K+ value, big reactions", stage:"Script", who:"reed", st:"doing", due:"2026-12-07"},
+    {id:26, ep:"CAMP 01", title:"Hooks + captions batch 1 — Price Reveal / Reaction First / Jackpot ROI formats + 4 mandatory tags", stage:"Script", who:"alex", st:"todo", due:"2026-12-09"},
+    {id:27, ep:"CAMP 01", title:"Edit batch 1 — vertical 9:16 1080x1920, price overlay from tracker, host audio kept, 15s+", stage:"Assets", who:"sigrid", st:"todo", due:"2026-12-10"},
+    {id:28, ep:"CAMP 01", title:"Thumbnail/on-screen text review — huge 2-line overlays, correct $ values, card not covered", stage:"Thumbnail", who:"julian", st:"todo", due:"2026-12-10"},
+    {id:29, ep:"CAMP 01", title:"Gate 3 — Leon approves batch 1 before posting", stage:"Upload", who:"boss", st:"todo", due:"2026-12-11"},
+    {id:30, ep:"CAMP 01", title:"Post batch 1 in US windows (afternoon/evening ET) — NO replying to comments, keep public", stage:"Upload", who:"boss", st:"todo", due:"2026-12-11"},
+    {id:31, ep:"CAMP 01", title:"Analytics proof — screen-record top countries per clip, submit proof form with Whop Submission ID", stage:"Upload", who:"ian", st:"todo", due:"2026-12-13"},
+    {id:32, ep:"CAMP 01", title:"Weekly view + payout report ($2/1k views, $250 max/clip) — feed winners back into batch 2 picks", stage:"Upload", who:"ian", st:"todo", due:"2026-12-15"},
+    {id:33, ep:"CAMP 01", title:"Batch 2 — scale what won, next 5 clips from tracker", stage:"Assets", who:"sigrid", st:"todo", due:"2026-12-17"}
   ];
 }
 function load(){
