@@ -204,56 +204,56 @@ const TEAM = [
   { id:"alex", name:"Alex Turner", role:"Idea scout & scriptwriter · trends & rhymes", color:0x2C2C2A, css:"#2C2C2A",
     outfit:{ legs:0x3C3E52, hair:"pompadour", hairColor:0x4A3728, shades:true, shoes:"converse", shoeColor:0xA32D2D },
     status:"working", stLabel:"Working",
-    task:"Weekly trend scan — YouTube Kids charts & Shorts hashtags (for patterns, never copies)",
+    task:"CAMP 01 hook bank — trend scan done, 10 fresh hooks drafted for batch 2",
     desc:"The idea engine. Alex scans what's hitting in kids' content this month — YouTube Kids charts, Shorts hashtags, competitor channels — extracts the winning PATTERN (topic, hook, song structure), then turns it into original rhyme sheets for our own characters. Same proven topic is fine; same melody or lines is banned.",
     outs:["Weekly trend & idea sheet","Rhyme sheets per clip","Titles & descriptions"],
     seat:{x:-4.0,z:-0.85,face:Math.PI}, bench:true },
   { id:"julian", name:"Julian Casablancas", role:"Visual artist · characters & worlds", color:0xD3D1C7, css:"#8A8880",
     outfit:{ legs:0x444441, hair:"messy", hairColor:0x2C2C2A, shades:true, shoes:"vans-checker", shoeColor:0x1A1A18 },
-    status:"idle", stLabel:"Idle",
-    task:"Waiting on approved script + style guide",
+    status:"working", stLabel:"Working",
+    task:"Rendering lower-third overlays for B1-02 & B1-03 (no price text until confirmed)",
     desc:"The art desk lead. Julian designs every character, background and prop — flat, cute, instantly lovable — all locked to the style guide so the whole show looks consistent.",
     outs:["Character sheets","Backgrounds & props","Scene illustrations"],
     seat:{x:-2.5,z:-0.85,face:Math.PI}, bench:true },
   { id:"joel", name:"Joel Johnston", role:"Composer · theme & score", color:0xA32D2D, css:"#A32D2D",
     outfit:{ legs:0x444441, hair:"messy", hairColor:0x6E4A2C, shades:false, shoes:"vans", shoeColor:0x1A1A18 },
-    status:"idle", stLabel:"Idle",
-    task:"Sketching a 4-note theme hook on his keyboard",
+    status:"working", stLabel:"Working",
+    task:"Room-tone pass on B1-02 — host voices stay raw, one master export",
     desc:"Melodies department. Joel writes the theme song, background score and playful stings — bouncy, gentle, nothing sudden. The hook kids hum after one watch starts at his desk.",
     outs:["Theme song","Background score","Musical stings"],
     seat:{x:-1.0,z:-0.85,face:Math.PI}, bench:true },
   { id:"sigrid", name:"Sigrid", role:"Animator · motion & energy", color:0xED93B1, css:"#D4537E",
     outfit:{ legs:0xF4C0D1, hair:"bob", hairColor:0xE8C36A, shades:false, shoes:"converse", shoeColor:0xED93B1 },
-    status:"idle", stLabel:"Idle",
-    task:"Desk tidy, waiting for assets",
+    status:"working", stLabel:"Working",
+    task:"Cutting B1-01 'The Entrance' — 9:16 1080×1920, rough to Reed tonight",
     desc:"The energy of the show. Sigrid turns stills + audio into moving clips: bouncy walk cycles, gentle bops, soft transitions — motion tuned exactly to kids' pacing.",
     outs:["Animated clips","Full episode cut"],
     seat:{x:-4.0,z:-4.35,face:0}, bench:true },
   { id:"laufey", name:"Laufey", role:"Vocals · narration & songs", color:0x0F6E56, css:"#0F6E56",
     outfit:{ legs:0x085041, hair:"long", hairColor:0x2E1F14, shades:false, shoes:"docs", shoeColor:0x6E1F1F },
-    status:"idle", stLabel:"Idle",
-    task:"Warming up scales by the window",
+    status:"working", stLabel:"Working",
+    task:"Batch 1 captions signed — @backyardbreaks tag line verified on all five",
     desc:"The voice. Laufey narrates the stories and sings the songs — warm, slow, bedtime-soft. If a kid falls asleep smiling at the end, that's her signature on the episode.",
     outs:["Narration tracks","Vocals & lullabies","Voice direction"],
     seat:{x:-2.5,z:-4.35,face:0}, bench:true },
   { id:"ian", name:"Ian Brown", role:"Channel ops · packaging & QA", color:0x639922, css:"#639922",
     outfit:{ legs:0x27500A, hair:"bucket", hairColor:0x27500A, shades:true, shoes:"docs", shoeColor:0x1A1A18 },
-    status:"working", stLabel:"Working",
-    task:"Mocking up thumbnail drafts for the pilot",
+    status:"review", stLabel:"Blocked — accounts",
+    task:"Staging B1-01 — BLOCKED until the backyardbreaks_ accounts are live (Leon's desk)",
     desc:"The cool head running channel ops. Ian cuts the teasers, mocks thumbnails, tunes titles, and runs the pre-upload checklist (made-for-kids flag, COPPA-safe metadata) before anything reaches your desk.",
     outs:["Thumbnails & teasers","Titles & metadata","Pre-upload QA checklist"],
     seat:{x:-1.0,z:-4.35,face:0}, bench:true },
   { id:"reed", name:"Reed", role:"Producer · the team's manager", color:0x534AB7, css:"#534AB7",
     outfit:{ legs:0x3C3489, hair:"messy", hairColor:0x2C2C2A, shades:false, shoes:"converse", shoeColor:0x2C2C2A },
-    status:"review", stLabel:"Needs you",
-    task:"Pilot plan ready for Leon's review",
+    status:"working", stLabel:"Working",
+    task:"Running batch 1 — gating the B1-01 rough cut tonight, proof forms on standby",
     desc:"That's me — the manager herding this crew. I coordinate the room, run the kid-safe QA pass (pacing, age-appropriateness) and make sure every episode ships polished.",
     outs:["Kid-safe QA report","Pipeline coordination","Episode packaging"],
     seat:{x:-0.4,z:4.45,face:Math.PI}, bench:false },
   { id:"boss", name:"Leon", role:"Boss · final call & upload", color:0xEF9F27, css:"#EF9F27",
     outfit:{ legs:0x854F0B, hair:"pompadour", hairColor:0x3C2A1A, shades:true, shoes:"vans", shoeColor:0xF5F3EE },
     status:"review", stLabel:"Decisions pending",
-    task:"Seated — only walks the floor when a pipeline bottleneck needs him",
+    task:"Owns the CAMP 01 bottleneck: create the BYB accounts + hook up Whop submissions",
     desc:"The boss at the leadership desk. Leon approves concepts, signs off the style guide, watches the final cut and presses upload. Kids' platform rules (COPPA, made-for-kids) mean the publish button stays human.",
     outs:["Approvals","Final sign-off","YouTube upload"],
     seat:{x:1.6,z:4.45,face:Math.PI}, bench:false }
@@ -1001,7 +1001,7 @@ try {
       // footer band
       ctx.fillStyle = "rgba(10,16,26,0.85)"; ctx.fillRect(0, 458, 1024, 54);
       ctx.font = "600 17px 'Segoe UI'"; ctx.fillStyle = "#7FA8C4"; ctx.textAlign = "left";
-      ctx.fillText("CLIP 01-04 IN PRODUCTION · DUCKS / COLOR DAY / COLOR HUNT / WASH WASH WASH", 28, 486);
+      ctx.fillText("CAMP 01 · BATCH 1 — 5 CLIPS IN EDIT · B1-01 FIRST POST WAITS ON BYB ACCOUNTS", 28, 486);
       ctx.fillStyle = CY; ctx.textAlign = "right";
       ctx.fillText("CREW: 8 ONLINE", 996, 486);
       // scanline sweep
@@ -1233,7 +1233,38 @@ try {
   // ---------- desks & devices ----------
   const SILVER = 0xC8CCD2, SCREEN = 0xDDEBF7;
 
-  function macbook(parent, px, pz, rotY){
+  // laptop screens glow when the owner is actually working, go dark when away
+  const LAPTOPS = {};          // ownerId -> {mat, tint, on}
+  const SCREEN_ON_CACHE = {};
+  let SCREEN_OFF_TEX = null;
+  function screenTex(on, tintHex){
+    const c = document.createElement("canvas"); c.width = 256; c.height = 160;
+    const x = c.getContext("2d");
+    if(!on){
+      x.fillStyle = "#14181E"; x.fillRect(0, 0, 256, 160);
+      x.fillStyle = "#1B212A"; x.fillRect(0, 0, 256, 8);
+      const t = new THREE.CanvasTexture(c); return t;
+    }
+    const tint = "#" + tintHex.toString(16).padStart(6, "0");
+    x.fillStyle = "#0B1220"; x.fillRect(0, 0, 256, 160);
+    // fake editor lines in the owner's tint + studio cyan
+    const cols = ["#39D6FF", tint, "#3ADE8B", "#FAC775", "#E8EFF6"];
+    let y = 12, seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for(let i = 0; i < 9; i++){
+      x.globalAlpha = .85; x.fillStyle = cols[i % cols.length];
+      x.fillRect(18, y, 60 + rnd()*150, 8); y += 13;
+    }
+    x.globalAlpha = 1;
+    // timeline footer strip
+    x.fillStyle = "#121C2C"; x.fillRect(0, 132, 256, 28);
+    x.fillStyle = "#39D6FF"; x.fillRect(18, 141, 120, 8);
+    x.fillStyle = tint; x.fillRect(150, 141, 70, 8);
+    return new THREE.CanvasTexture(c);
+  }
+  SCREEN_OFF_TEX = screenTex(false);
+
+  function macbook(parent, px, pz, rotY, ownerId){
     const g = new THREE.Group();
     const base = box(.52, .04, .36, SILVER);
     base.position.y = .02; base.castShadow = true; g.add(base);
@@ -1243,7 +1274,8 @@ try {
     hinge.position.set(0, .04, -.17);
     const lid = box(.52, .36, .025, SILVER);
     lid.position.set(0, .18, 0); lid.castShadow = true; hinge.add(lid);
-    const display = box(.46, .3, .012, SCREEN);
+    const displayMat = new THREE.MeshBasicMaterial({ map: SCREEN_OFF_TEX });
+    const display = new THREE.Mesh(new THREE.BoxGeometry(.46, .3, .012), displayMat);
     display.position.set(0, .18, .015); hinge.add(display);
     const logo = new THREE.Mesh(new THREE.CircleGeometry(.025, 12), mat(0xF5F3EE));
     logo.position.set(0, .22, -.015); logo.rotation.y = Math.PI; hinge.add(logo);
@@ -1252,6 +1284,10 @@ try {
     g.position.set(px, .84, pz);
     g.rotation.y = rotY;
     parent.add(g);
+    if(ownerId){
+      const m = TEAM.find(t => t.id === ownerId);
+      if(m) LAPTOPS[ownerId] = { mat: displayMat, tint: m.color, on: null };
+    }
     return g;
   }
 
@@ -1302,7 +1338,7 @@ try {
       pot.position.set(.62, .9, -.32); g.add(pot);
       const plantBall = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 8), mat(0x97C459));
       plantBall.position.set(.62, .99, -.32); g.add(plantBall);
-      macbook(g, 0, .1, 0);
+      macbook(g, 0, .1, 0, m.id);
       if(PAD_OWNERS.has(m.id)) ipad(g, .58, .18, PAD_COLORS[m.id] || 0xED93B1, -.25);
       const mug = new THREE.Mesh(new THREE.CylinderGeometry(.07,.06,.12,10),
         mat([0xED93B1,0x7F77DD,0x1D9E75,0xEF9F27][m.idx % 4]));
@@ -1363,7 +1399,7 @@ try {
     const side = south ? 1 : -1;
     const lx = m.seat.x + 2.5;                  // bench-local x
     const lz = side * .25;                      // device line near the sitter's edge
-    macbook(bench, lx, lz, south ? 0 : Math.PI);
+    macbook(bench, lx, lz, south ? 0 : Math.PI, m.id);
     if(PAD_OWNERS.has(m.id)){
       const dir = (padFlip++ % 2 === 0) ? 1 : -1;
       ipad(bench, lx + dir*.52, lz, PAD_COLORS[m.id] || 0xED93B1, (south ? 0 : Math.PI) + dir*.2);
@@ -1845,11 +1881,43 @@ try {
   });
 
   // ---------- room chat ----------
-  // FREE_MODE: no pipeline talk — the crew is on free time, chatting about
-  // routines, games and hobbies while the boss plans ahead.
-  const FREE_MODE = true;
+  // WORK mode: the crew is on the clock for CAMP 01 (Backyard Breaks × ClipHouse,
+  // batch 1 of 5 clips). Conversations are about the batch, so Leon can follow
+  // the pipeline and hear where the bottleneck is. Flip FREE_MODE to true for
+  // off-time vibes.
+  const FREE_MODE = false;
   // peer conversations: [visitor→host, host→visitor, ...] — the visitor walks over
-  const CONV_THREADS = [
+  const WORK_THREADS = [
+    [ ["sigrid","reed","Reed — B1-01 'The Entrance'. I'm cutting straight onto the walk-in, no logo intro, first two seconds."],
+      ["reed","sigrid","Perfect. Host audio stays untouched — scrubbing it is an instant reject."],
+      ["sigrid","reed","Export tonight, 1080×1920, vertical. Overlay text lands two seconds in."],
+      ["reed","sigrid","Flag me when the rough is up. I gate it before it goes anywhere near Ian."] ],
+    [ ["ian","reed","Reed, I can't stage B1-01 — the backyardbreaks_ account isn't live yet."],
+      ["reed","ian","That one's on the boss's desk: logo, approved bio, Whatnot linktree."],
+      ["ian","reed","I'll ping him. The posting window is US evening — we can't miss it twice."],
+      ["reed","ian","He knows. The real bottleneck this week is his, not ours."] ],
+    [ ["alex","reed","Alex here — trend scan done. Money and reaction hooks are dominating shorts right now."],
+      ["reed","alex","Good news. B1-02's 'ripping with the GOAT' fits the pattern perfectly."],
+      ["alex","reed","We're borrowing the energy, not the clips. Inspiration, not imitation."],
+      ["reed","alex","Exactly. That rule is why the brand guide approved us."] ],
+    [ ["julian","sigrid","Sigrid — lower-third overlays for B1-02 are rendering now."],
+      ["sigrid","julian","Chunky font, cyan, readable at thumb size. That's the spec, right?"],
+      ["julian","sigrid","Right. And no price overlay until a value's confirmed in the tracker."],
+      ["sigrid","julian","Agreed — wrong price on screen is an instant reject."] ],
+    [ ["joel","sigrid","Joel — the rip moment in B1-02 peaks hard around second two."],
+      ["sigrid","joel","Can you compress just the room tone? Host voices stay raw."],
+      ["joel","sigrid","Already doing it. One master export, straight to Reed."],
+      ["sigrid","joel","Good. The proof recordings hate re-uploads."] ],
+    [ ["laufey","reed","Laufey — caption drafts for all five clips are done."],
+      ["reed","laufey","Tag line check? It's the most common reject reason in the SOP."],
+      ["laufey","reed","Every caption carries @backyardbreaks plus the three hashtags. Four tags each."],
+      ["reed","laufey","Inside the 3–5 limit. Reed signs, then they're staged for Ian."] ],
+    [ ["boss","reed","Reed — walk me through batch 1. Where are we?"],
+      ["reed","boss","B1-01 and B1-03 are in cut, B1-02 waits on Julian's overlays, B1-04 and B1-05 are staged."],
+      ["boss","reed","So the real bottleneck is the BYB accounts. That one's mine."],
+      ["reed","boss","Tonight, boss. The moment they're live, B1-01 posts in the US window."] ]
+  ];
+  const FREE_THREADS = [
     [ ["joel","laufey","Okay Laufey, confession — my farm in that cozy game now has five-star pumpkins."],
       ["laufey","joel","Joel. You kept SCORE of virtual pumpkins?"],
       ["joel","laufey","It's relaxing after mixing all day! Come over after hours, I'll carry you."],
@@ -1883,30 +1951,38 @@ try {
       ["boss","alex","Iced it is. Everyone's orders are getting complicated."],
       ["alex","boss","That's what happens when you offer, boss."] ]
   ];
+  const CONV_THREADS = FREE_MODE ? FREE_THREADS : WORK_THREADS;
 
   // Leon's management-by-walking-around: he only gets up for a bottleneck
   const BOTTLENECK_LINES = {
-    alex:  [["boss","alex","Alex — heard the script queue hit a snag. Status?"],
-            ["alex","boss","Waiting on your green light for the pilot concept, boss."],
-            ["boss","alex","Approved. Lock 'Count the Ducks' and keep writing."]],
-    julian:[["boss","julian","Julian, style guide blocked you — what do you need?"],
-            ["julian","boss","Your call on the duck design, boss. Everything else is staged."],
-            ["boss","julian","Go flat and cute, round shapes. Ship the sheets."]],
-    joel:  [["boss","joel","Joel — bottleneck on music?"],
-            ["joel","boss","Theme hook needs your ears, boss. Four notes, two tempos."],
-            ["boss","joel","Pick the slow one. Kids hum what they can catch."]],
-    sigrid:[["boss","sigrid","Sigrid — pipeline says animation is stalling."],
-            ["sigrid","boss","Final assets, boss. The moment Julian ships, I cut."],
-            ["boss","sigrid","Consider it unblocked. I'll push Julian today."]],
-    laufey:[["boss","laufey","Laufey, vocals holding anything up?"],
-            ["laufey","boss","Only waiting on Joel's final melody, boss."],
-            ["boss","laufey","Then record a scratch track. We fix timing later."]],
-    ian:   [["boss","ian","Ian, what's bottlenecking channel ops?"],
-            ["ian","boss","Thumbnail and metadata need your sign-off, boss."],
-            ["boss","ian","Signed. Ship the drafts to my desk."]],
-    reed:  [["boss","reed","Reed, where's the bottleneck today?"],
-            ["reed","boss","Nothing blocking me — but Sigrid needs assets, boss."],
-            ["boss","reed","Then route it. I'll talk to Julian."]]
+    alex:  [["boss","alex","Alex — trend scan holding anything up?"],
+            ["boss","alex","Status on the hook bank for batch 2, go."],
+            ["alex","boss","Scan's clean, boss. Ten fresh hooks drafted, none copied."],
+            ["boss","alex","Ship the sheet. Reed shortlists three, I pick."]],
+    julian:[["boss","julian","Julian — B1-02 and B1-03 are waiting on your overlays."],
+            ["julian","boss","Rendering now, boss. Two lower-thirds by end of day."],
+            ["boss","julian","No price text until the tracker confirms a value. Hard rule."],
+            ["julian","boss","Understood. Cyan and chunky, nothing else on screen."]],
+    joel:  [["boss","joel","Joel — is audio bottlenecking the batch?"],
+            ["joel","boss","Only B1-02's room tone, boss. Host voices stay raw."],
+            ["boss","joel","One master export each. No re-uploads, the proof needs it clean."],
+            ["joel","boss","On it. Sigrid gets the stems in the hour."]],
+    sigrid:[["boss","sigrid","Sigrid — pipeline says B1-01 is the critical path."],
+            ["sigrid","boss","It is, boss. Rough cut tonight, Reed gates it tomorrow."],
+            ["boss","sigrid","Then B1-01 posts first the second the accounts go live."],
+            ["sigrid","boss","Export's staged. 15 seconds, vertical, host audio intact."]],
+    laufey:[["boss","laufey","Laufey — captions done for batch 1?"],
+            ["laufey","boss","All five, boss. Tag line verified on every single one."],
+            ["boss","laufey","Good. Missing tags is their number-one reject reason."],
+            ["laufey","boss","Four tags each — mention plus three hashtags, inside the limit."]],
+    ian:   [["boss","ian","Ian — what's blocking channel ops?"],
+            ["ian","boss","The backyardbreaks_ accounts, boss. They don't exist yet."],
+            ["ian","boss","Logo, approved bio and the Whatnot linktree — that's your call."],
+            ["boss","ian","I'll set them up tonight. Nothing posts until they're live."]],
+    reed:  [["boss","reed","Reed — where's the bottleneck in batch 1?"],
+            ["reed","boss","Two, boss. Julian's overlays, and the BYB accounts on your desk."],
+            ["reed","boss","Everything else flows: Sigrid cuts, captions are signed, Ian stages."],
+            ["boss","reed","Then I take the accounts tonight and push Julian. Keep the proof forms warm."]]
   };
   const BOTTLENECK_TARGETS = Object.keys(BOTTLENECK_LINES);
   const byId = {}; TEAM.forEach(m => byId[m.id] = m);
@@ -2051,6 +2127,21 @@ try {
     updateStreet(t, dt);
     updateWorld(dt);
     updateChat(t);
+    // laptop screens: lit while the owner works, dark when they step away
+    for(const oid in LAPTOPS){
+      const lt = LAPTOPS[oid], c = charsById[oid];
+      if(!c) continue;
+      const on = c.state === "work";
+      if(lt.on !== on){
+        lt.on = on;
+        if(on){
+          if(!SCREEN_ON_CACHE[oid]) SCREEN_ON_CACHE[oid] = screenTex(true, lt.tint);
+          lt.mat.map = SCREEN_ON_CACHE[oid];
+        } else {
+          lt.mat.map = SCREEN_OFF_TEX;
+        }
+      }
+    }
     controls.update();
     renderer.render(scene, camera);
   }
