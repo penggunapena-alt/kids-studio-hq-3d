@@ -1928,7 +1928,8 @@ try {
   TEAM.forEach((m,i) => minifig(m,i));
   chars.forEach(c => {
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(.04, .033, .09, 8), mat(0xF5F3EE));
-    cup.position.set(.3, .84, .18); cup.visible = false; c.g.add(cup); c.cup = cup;
+    cup.position.set(.02, -.48, .07); cup.visible = false;
+    c.armR.add(cup); c.cup = cup;   // rides the hand — lifting the arm lifts the drink
   });
 
   // ---------- movement ----------
@@ -1948,6 +1949,7 @@ try {
     {x:7.05, z:3.45, face:Math.PI/2,         approach:{x:6.0,  z:3.45},  drink:true},
     {x:7.0,  z:1.35, face:-Math.PI/2 + .35,  approach:{x:6.2,  z:1.35},  drink:true}
   ];
+  SEATS.forEach(st => st.taken = null);
   // ---------- furniture collision ----------
   const OBSTACLES = [
     {x:-2.5, z:-2.6, hw:3.05, hd:.75},   // team bench pod
@@ -2115,7 +2117,7 @@ try {
             ch.workUntil = t + 3;   // wait for the room to finish talking
           } else {
             bossActive = true;
-            const freeT = BOTTLENECK_TARGETS.filter(id => !charsById[id].resting && !charsById[id].seatHold);
+            const freeT = BOTTLENECK_TARGETS.filter(id => !charsById[id].resting && !charsById[id].seatHold && !charsById[id].pendingSeat);
             if(!freeT.length){ ch.workUntil = t + 6; return; }
             const mt = freeT[Math.floor(Math.random()*freeT.length)];
             const mtc = charsById[mt];
@@ -2133,8 +2135,8 @@ try {
           // purposeful break — restroom run, sit at the bar/couch, or a standing spot
           if(!isBoss && Math.random() < .18){
             restroomTrip(ch);
-          } else if(!isBoss && Math.random() < .72){
-            takeSeatBreak(ch);
+          } else if(!isBoss && Math.random() < .72 && takeSeatBreak(ch)){
+            // seated — handled by takeSeatBreak
           } else {
             let spot;
             if(VINYL_ON && Math.random() < .45){
@@ -2151,35 +2153,37 @@ try {
       }
     } else {
       if(ch.seatHold){
-        // seated break — sip a drink at the bar / chill on the couch; groove bounces if the radio's funky
+        // seated break — sits perfectly still; only the right hand lifts the cup for a sip
         const sh = ch.seatHold;
         ch.sit += (1 - ch.sit) * Math.min(1, dt*6);
         const ss = ch.sit;
-        g.position.x += (sh.x - g.position.x) * Math.min(1, dt*5);
-        g.position.z += (sh.z - g.position.z) * Math.min(1, dt*5);
-        let sfdiff = sh.face - g.rotation.y;
-        while(sfdiff > Math.PI) sfdiff -= Math.PI*2;
-        while(sfdiff < -Math.PI) sfdiff += Math.PI*2;
-        g.rotation.y += sfdiff * Math.min(1, dt*4);
-        const groove = AUDIO.ctx && AUDIO.song && AUDIO.song.style === "groove";
-        if(groove){
-          g.position.y = -.06*ss + Math.abs(Math.sin(t*7))*.07*ss;
-          ch.armL.rotation.x = -2.2*ss + Math.sin(t*7)*.5*ss;
-          ch.armR.rotation.x = -2.2*ss - Math.sin(t*7)*.5*ss;
-          g.rotation.z = Math.sin(t*3.5)*.09*ss;
+        g.position.x = sh.x; g.position.z = sh.z; g.position.y = -.06*ss;   // locked in place
+        ch.armL.rotation.x = -.5*ss;
+        // sip cycle: lift cup to the mouth, sip, lower — every few seconds
+        if(ch.drink && ch.cup){
+          ch.cup.visible = true;
+          const cyc = (t + (ch.seed || 0)*3) % 5;
+          let k;
+          if(cyc < .8) k = cyc/.8;
+          else if(cyc < 1.9) k = 1;
+          else if(cyc < 2.7) k = 1 - (cyc-1.9)/.8;
+          else k = 0;
+          k = k*k*(3-2*k);
+          ch.armR.rotation.x = -.5*ss + (-1.5*k)*ss;   // rest → raised to the mouth
         } else {
-          g.position.y = -.06*ss + Math.sin(t*2.2)*.012;
-          ch.armL.rotation.x = -.4*ss + Math.sin(t*1.5)*.06*ss;
-          ch.armR.rotation.x = -.4*ss - Math.sin(t*1.5)*.06*ss;
-          g.rotation.z *= .9;
+          ch.armR.rotation.x = -.5*ss;
         }
         ch.legL.rotation.x = -1.2*ss; ch.legR.rotation.x = -1.2*ss;
         ch.shinL.rotation.x = 1.28*ss; ch.shinR.rotation.x = 1.28*ss;
-        if(ch.cup) ch.cup.visible = !!ch.drink && !groove;
+        g.rotation.z = 0;
         if(t > sh.until){
           ch.seatHold = null; ch.drink = false;
           if(ch.cup) ch.cup.visible = false;
-          walkTo(ch, ch.desk, () => { ch.state = "work"; ch.workUntil = clock.elapsedTime + 12 + Math.random()*14; });
+          sh.seat.taken = null;
+          // stand up and leave THROUGH the clear approach spot — never through the sofa
+          walkTo(ch, sh.seat.approach, () => walkTo(ch, ch.desk, () => {
+            ch.state = "work"; ch.workUntil = clock.elapsedTime + 12 + Math.random()*14;
+          }));
         }
         return;
       }
@@ -2624,13 +2628,23 @@ try {
 
   // sit-down break: walk to a stool/sofa/armchair, sit, sip, chat, groove if the radio is funky
   function takeSeatBreak(ch){
-    const seat = SEATS[Math.floor(Math.random()*SEATS.length)];
+    const free = SEATS.filter(st => !st.taken);
+    if(!free.length) return false;
+    const seat = free[Math.floor(Math.random()*free.length)];
+    seat.taken = ch.m.id;
+    ch.pendingSeat = seat;
     walkTo(ch, seat.approach, () => {
-      ch.seatHold = { x: seat.x, z: seat.z, face: seat.face, until: clock.elapsedTime + 14 + Math.random()*11 };
+      ch.pendingSeat = null;
+      // sit DOWN on the spot — snapped in place, no drifting
+      ch.g.position.set(seat.x, 0, seat.z);
+      ch.g.rotation.y = seat.face;
+      ch.seatHold = { seat, x: seat.x, z: seat.z, face: seat.face,
+                      until: clock.elapsedTime + 14 + Math.random()*11 };
       ch.drink = !!seat.drink;
       if(ch.cup) ch.cup.visible = true;
       ch.state = "roam"; ch.nextAt = 1e9;
     });
+    return true;
   }
 
   // ---------- vinyl hour + always-on lo-fi radio ----------
