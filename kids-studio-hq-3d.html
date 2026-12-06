@@ -1976,6 +1976,12 @@ try {
     {x:-7.7, z:-8.9, hw:.28, hd:.3},     // toilets
     {x:-6.35, z:-8.9, hw:.28, hd:.3},
     {x:-6.3, z:-6.95, hw:.85, hd:.3}     // restroom sink counter
+    ,{x:-5.875, z:-5.875, hw:2.625, hd:.3}  // back wall: left of the entry door
+    ,{x:-0.975, z:-5.875, hw:.975, hd:.3}   // back wall: between door and window
+    ,{x:2.5,    z:-5.875, hw:2.5,   hd:.3}  // back wall: window band (nobody walks through glass)
+    ,{x:6.75,   z:-5.875, hw:1.75,  hd:.3}  // back wall: right of the window
+    ,{x:-8.65,  z:-5.875, hw:.15,   hd:.3}  // back wall: west corner cap
+    ,{x:8.65,   z:-5.875, hw:.15,   hd:.3}  // back wall: east corner cap
   ];
   const PAD = .32; // body radius
   function collides(x, z){
@@ -1985,6 +1991,14 @@ try {
     return false;
   }
   const clampRoom = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  // zone-aware bounds: the exterior hallway + restroom (behind the back wall) are reachable
+  // through the entry-door gap — clamps open up only when a char is heading there or already there
+  function zoneClamp(x, z, tgt){
+    const hall = z < -6.05 || (tgt && tgt.z < -6.05);
+    return hall
+      ? { x: clampRoom(x, -8.6, 8.6), z: clampRoom(z, -9.3, 5.9) }
+      : { x: clampRoom(x, -7.9, 7.9), z: clampRoom(z, -5.9, 5.9) };
+  }
 
   // a standing spot next to a teammate's desk where the boss can inspect
   function pickVisitSpot(mtc){
@@ -2054,16 +2068,29 @@ try {
         const align = Math.max(.3, Math.cos(diff));
         // slow down on arrival instead of clipping at full speed
         const wantSpd = 1.35 * align * Math.min(1, Math.max(.3, d/1.5));
+        // cheap non-finite guard — if anything corrupts again, first 2 hits land in the probe
+        if((ch.nanLog||0) < 2 && (!isFinite(ch.spd||0) || !isFinite(ch.phase||0) ||
+            !isFinite(g.position.x) || !isFinite(g.position.z) || !isFinite(ch.sit))){
+          ch.nanLog = (ch.nanLog||0) + 1;
+          (window.__nan = window.__nan||[]).push(ch.m.id + " nonfinite spd=" + ch.spd +
+            " ph=" + ch.phase + " pos=" + g.position.x + "," + g.position.z + " sit=" + ch.sit);
+        }
         // ease speed toward the target like a human accelerating / braking
-        ch.spd = (ch.spd || 0) + (wantSpd - ch.spd) * Math.min(1, dt*5);
+        // (ch.spd is undefined until a char's first walk — guard BOTH sides, undefined-minus = NaN!)
+        ch.spd = (ch.spd || 0) + (wantSpd - (ch.spd || 0)) * Math.min(1, dt*5);
         const sp = ch.spd;
         // axis-separated move: slide along furniture instead of walking through it
         const step = Math.min(sp * dt, d);   // never overshoot the point — no wobble-back
-        const nx = g.position.x + dx/d * step;
-        const nz = g.position.z + dz/d * step;
+        const zone = zoneClamp(
+          g.position.x + dx/d * step,
+          g.position.z + dz/d * step,
+          ch.target
+        );
+        // wedged inside an obstacle (old wall bug)? ghost out — ignore collisions until clear
+        const boxed = collides(g.position.x, g.position.z);
         let movedX = false, movedZ = false;
-        if(!collides(nx, g.position.z)){ g.position.x = clampRoom(nx, -7.9, 7.9); movedX = true; }
-        if(!collides(g.position.x, nz)){ g.position.z = clampRoom(nz, -5.9, 5.9); movedZ = true; }
+        if(boxed || !collides(zone.x, g.position.z)){ g.position.x = zone.x; movedX = true; }
+        if(boxed || !collides(g.position.x, zone.z)){ g.position.z = zone.z; movedZ = true; }
         g.rotation.y += diff * Math.min(1, dt*5);
         // natural gait: stride scales with actual speed; footsteps tied to ground covered (no moonwalk)
         const stride = Math.min(1, sp/1.2);
@@ -2085,12 +2112,12 @@ try {
           if(ch.stuck > 1.4){
             let cand = null;
             for(const s of [1, -1]){
-              const cx = clampRoom(g.position.x + (-dz/d)*2.2*s, -7.9, 7.9);
-              const cz = clampRoom(g.position.z + (dx/d)*2.2*s, -5.9, 5.9);
-              if(!collides(cx, cz)){ cand = {x:cx, z:cz}; break; }
+              const raw = { x: g.position.x + (-dz/d)*2.2*s, z: g.position.z + (dx/d)*2.2*s };
+              const cz_ = zoneClamp(raw.x, raw.z, ch.target);
+              if(!collides(cz_.x, cz_.z)){ cand = cz_; break; }
             }
             ch.target = cand || randomPoint();
-            ch.spd *= .4;   // ease into the detour instead of snapping a new heading at full speed
+            ch.spd = (ch.spd || 0) * .4;   // ease into the detour instead of snapping a new heading at full speed
             ch.stuck = 0;
           }
         } else {
@@ -2630,7 +2657,7 @@ try {
     ch.resting = true;
     if(Math.random() < .4)
       chatNote(`<b style="color:${byId[ch.m.id].css}">restroom</b> → hallway: ${byId[ch.m.id].name} slipped off to the restroom`);
-    walkTo(ch, {x:-2.6, z:-5.8}, () => walkTo(ch, {x:-2.6, z:-7.2}, () =>
+    walkTo(ch, {x:-2.6, z:-4.4}, () => walkTo(ch, {x:-2.6, z:-7.2}, () =>
       walkTo(ch, {x:-3.8, z:-8.3}, () => walkTo(ch, {x:-5.2, z:-8.3}, () => {
         ch.state = "roam"; ch.baseFace = Math.PI; ch.nextAt = 1e9;
         ch.restUntil = clock.elapsedTime + 8 + Math.random()*9;
@@ -2855,6 +2882,20 @@ try {
     updateWorld(dt);
     updateChat(t);
     updateVinyl(t, dt);
+    // headless-test probe: crew positions/state, refreshed ~1x per sim-second (hidden div)
+    if(typeof window !== "undefined" && (!window.__vT || t - window.__vT > 1)){
+      window.__vT = t;
+      let pe = document.getElementById("probe");
+      if(!pe){ pe = document.createElement("div"); pe.id = "probe"; pe.style.display = "none"; document.body.appendChild(pe); }
+      try{
+        pe.textContent = JSON.stringify({ t: +t.toFixed(1),
+          nan: (window.__nan || []).slice(0, 8),
+          crew: chars.map(c => ({
+          id: c.m.id, x: +c.g.position.x.toFixed(2), z: +c.g.position.z.toFixed(2),
+          st: c.resting ? "resting" : (c.seatHold ? "seated" : c.state)
+        })) });
+      }catch(e){ /* probe must never break the sim */ }
+    }
     // device screens: lit while the owner works, dark when they step away
     for(const w of WORKLIGHTS){
       const c = charsById[w.owner];
