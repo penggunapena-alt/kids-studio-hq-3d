@@ -1075,57 +1075,20 @@ try {
   // ---------- music corner (left brick wall): album posters, wall vinyl, turntable console ----------
   (function musicCorner(){
     const wx = -8.30;   // just proud of the brick wall face
-    function poster(draw, z, y){
-      const c = document.createElement("canvas"); c.width = c.height = 256;
-      const ctx = c.getContext("2d");
-      draw(ctx);
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.05),
-        new THREE.MeshStandardMaterial({ map:new THREE.CanvasTexture(c), roughness:.85 }));
+    // real album covers (Leon's picks) — served from ./posters/
+    function poster(url, z, y, aspect){
+      aspect = aspect || 1;
+      const tex = new THREE.TextureLoader().load(url);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.05 * aspect, 1.05),
+        new THREE.MeshStandardMaterial({ map: tex, roughness: .85 }));
       m.position.set(wx, y, z); m.rotation.y = Math.PI/2; scene.add(m);
-      const f = box(.04, 1.13, 1.13, 0x15151A); f.position.set(wx - .03, y, z); scene.add(f);
+      const f = box(.04, 1.13, 1.05 * aspect + .08, 0x15151A);
+      f.position.set(wx - .03, y, z); scene.add(f);
     }
-    // Arctic Monkeys — "AM" — black cover, white soundwave line + AM
-    poster(ctx => {
-      ctx.fillStyle = "#0D0D0D"; ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = "#F5F1E8"; ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(24, 56);
-      for(let x = 24; x <= 232; x += 12) ctx.lineTo(x + 6, 56), ctx.lineTo(x + 12, 56);
-      ctx.stroke();
-      ctx.fillStyle = "#F5F1E8"; ctx.font = "bold 104px 'Segoe UI'"; ctx.textAlign = "right";
-      ctx.fillText("AM", 242, 214);
-    }, -5.0, 2.6);
-    // Tame Impala — "Innerspeaker" — kaleidoscope forest vortex
-    poster(ctx => {
-      ctx.fillStyle = "#0B2818"; ctx.fillRect(0, 0, 256, 256);
-      const rings = ["#1E5A33", "#2E7A44", "#43975A", "#5FB473", "#82C990", "#A8DCB0", "#67B06E", "#398550"];
-      for(let r = 118; r > 8; r -= 16){
-        ctx.fillStyle = rings[(118 - r) / 16 % rings.length | 0];
-        ctx.beginPath(); ctx.arc(128, 132, r, 0, Math.PI*2); ctx.fill();
-      }
-      // little car silhouette at the vortex center
-      ctx.fillStyle = "#DDE8DA";
-      ctx.fillRect(112, 122, 32, 12);
-      ctx.fillRect(117, 116, 20, 8);
-      ctx.fillStyle = "#0B2818";
-      ctx.fillRect(118, 124, 6, 6); ctx.fillRect(132, 124, 6, 6);
-      ctx.fillStyle = "#EFE6D2"; ctx.font = "bold 26px 'Segoe UI'"; ctx.textAlign = "center";
-      ctx.fillText("TAME IMPALA", 128, 42);
-      ctx.font = "600 17px 'Segoe UI'"; ctx.fillStyle = "#C9DCC9";
-      ctx.fillText("INNERSPEAKER", 128, 226);
-    }, -3.6, 2.6);
-    // The Strokes — "Is This It" — washed-out minimal
-    poster(ctx => {
-      ctx.fillStyle = "#E7DFC8"; ctx.fillRect(0, 0, 256, 256);
-      ctx.fillStyle = "rgba(70,60,50,0.55)";
-      ctx.beginPath(); ctx.ellipse(128, 150, 46, 64, 0, 0, Math.PI*2); ctx.fill();
-      ctx.fillStyle = "rgba(70,60,50,0.25)";
-      ctx.beginPath(); ctx.ellipse(128, 150, 62, 80, 0, 0, Math.PI*2); ctx.fill();
-      ctx.fillStyle = "#1A1A18"; ctx.font = "bold 26px 'Segoe UI'"; ctx.textAlign = "center";
-      ctx.fillText("THE STROKES", 128, 52);
-      ctx.font = "600 17px 'Segoe UI'";
-      ctx.fillText("IS THIS IT", 128, 226);
-    }, 3.6, 3.0);
+    poster("posters/am.png",           -5.0, 2.6, 301/300);   // Arctic Monkeys — AM
+    poster("posters/innerspeaker.png", -3.6, 2.6, 1);         // Tame Impala — Innerspeaker
+    poster("posters/isthisit.png",      3.6, 3.0, 370/277);   // The Strokes — Is This It
     // framed wall vinyl above the turntable console
     function wallVinyl(labelColor, z){
       const frame = box(.05, .68, .68, 0x15151A); frame.position.set(wx - .02, 2.7, z); scene.add(frame);
