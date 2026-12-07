@@ -2515,9 +2515,66 @@ try {
     const v = charsById[conv.visitorId];
     const backAt = clock.elapsedTime;
     walkTo(v, v.desk, () => { v.state = "work"; v.workUntil = backAt + (FREE_MODE ? 6 + Math.random()*8 : 45 + Math.random()*55); });
+    if(conv.hype && conv.gather){                       // launch warm-up: send the huddle back to work
+      conv.gather.forEach(c => {
+        if(!c) return;
+        walkTo(c, c.desk, () => { c.state = "work"; c.workUntil = backAt + 60 + Math.random()*60; });
+      });
+    }
     conv = null;
     convCooldown = t + 5 + Math.random()*6;
   }
+
+  // ---------- LAUNCH WARM-UP: boss calls Reed out of the kitchen to fire up the crew ----------
+  const WARMUP_LINES = [
+    ["boss","reed","Reed, wtf you doing at the kitchen bro? Come here — help me warm em up."],
+    ["reed","boss","On my way, boss — dropping the croissant, picking up the mic."],
+    ["reed","alex","EVERYBODY! Gather up — B1-01 'The Entrance' goes LIVE tonight, eight o'clock!"],
+    ["alex","reed","Eight tonight, US evening window. Let's GOOO!"],
+    ["reed","laufey","Caption's staged, four tags locked, edit bay delivered. This is the one we've been building to."],
+    ["laufey","reed","First post of CAMP 01! I'd film my reaction but apparently we don't reply to comments."],
+    ["reed","julian","Overlays are clean, host audio raw, vertical locked. Boss — say the word."],
+    ["boss","reed","Word. Huddle's over — back to your desks. Let's ship it."],
+    ["reed","boss","THE STUDIO NEVER SLEEPS, baby! 🚀"]
+  ];
+  let warmUpDone = false;
+  function warmUp(t){
+    if(warmUpDone) return;
+    warmUpDone = true;
+    const reed = charsById["reed"], boss = charsById["boss"];
+    if(!reed || !boss || reed.resting || reed.state === "walk" || reed.pendingSeat) return;
+    if(speaking) hideLine(t);                           // clear any mid-speech line cleanly
+    if(thread){ thread = null; lineIdx = 0; }
+    if(conv) conv = null;
+    chatNote('🔥 <b>LAUNCH WARM-UP</b> — boss called Reed out of the kitchen. Huddle at the boss desk!');
+    // Reed walks over to the boss (standard visit flow)
+    if(reed.seatHold){ reed.seatHold = null; reed.drink = false; if(reed.cup) reed.cup.visible = false; }
+    conv = { visitorId: "reed", hostId: "boss", lines: WARMUP_LINES, phase: "walk", hype: true, gather: [] };
+    walkTo(reed, pickVisitSpot(boss), () => { reed.state = "roam"; reed.baseFace = reed.g.rotation.y; reed.nextAt = 1e9; conv.phase = "talk-ready"; });
+    // the crew gathers around the boss's desk for the hype circle
+    const center = boss.sitPos || boss.desk;
+    const pool = ["alex","julian","laufey","joel","ian","curtis"]
+      .map(id => charsById[id])
+      .filter(c => c && !c.resting && c.state !== "walk" && !c.pendingSeat);
+    const angles = [0, 2.1, 4.2, 1.2, 3.3, 5.3];
+    let gi = 0;
+    for(const c of pool){
+      if(conv.gather.length >= 5) break;
+      let spot = null;
+      for(const a of [angles[gi % angles.length], Math.random()*Math.PI*2]){
+        const cand = { x: clampRoom(center.x + Math.cos(a)*2.3, -7.9, 7.9),
+                       z: clampRoom(center.z + Math.sin(a)*2.0, -5.4, 5.4) };
+        if(!collides(cand.x, cand.z)){ spot = cand; break; }
+      }
+      gi++;
+      if(!spot) continue;
+      if(c.seatHold){ c.seatHold = null; c.drink = false; if(c.cup) c.cup.visible = false; }
+      walkTo(c, spot, () => { c.state = "roam"; c.baseFace = c.g.rotation.y; c.nextAt = 1e9; });
+      conv.gather.push(c);
+    }
+    chatNote("🎤 Reed on the mic — crew gathering for the B1-01 launch warm-up!");
+  }
+  setTimeout(() => warmUp(clock.elapsedTime), 7000);   // fires shortly after the page loads
 
   function showLine(entry, t){
     const [whoId, toId, text] = entry;
