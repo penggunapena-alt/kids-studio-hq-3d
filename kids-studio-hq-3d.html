@@ -2011,7 +2011,7 @@ try {
       {x: sp.x - 1.35, z: sp.z},
       {x: sp.x, z: sp.z + 1.2},
       {x: sp.x, z: sp.z - 1.2}
-    ];
+    ].sort(() => Math.random() - .5);   // vary the approach side — nobody always walks the same line
     for(const c of cands){
       const cx = clampRoom(c.x, -7.9, 7.9), cz = clampRoom(c.z, -5.9, 5.9);
       if(!collides(cx, cz)) return {x: cx, z: cz};
@@ -2171,11 +2171,11 @@ try {
         } else {
           // purposeful break — restroom run, sit at the bar/couch, or a standing spot
           // humans mostly STAY at their desk: long shifts, occasional short breaks
-          if(!isBoss && Math.random() < .42){
+          if(!isBoss && Math.random() < .72){
             ch.workUntil = t + 35 + Math.random()*55;   // not done yet — keep working, stay seated
-          } else if(!isBoss && Math.random() < .18 && restroomTrip(ch)){
+          } else if(!isBoss && Math.random() < .10 && restroomTrip(ch)){
             // restroom — handled by restroomTrip
-          } else if(!isBoss && Math.random() < .5 && takeSeatBreak(ch)){
+          } else if(!isBoss && Math.random() < .35 && takeSeatBreak(ch)){
             // seated — handled by takeSeatBreak
           } else {
             let spot;
@@ -2522,7 +2522,7 @@ try {
       });
     }
     conv = null;
-    convCooldown = t + 5 + Math.random()*6;
+    convCooldown = t + 18 + Math.random()*22;
   }
 
   // ---------- LAUNCH WARM-UP: boss calls Reed out of the kitchen to fire up the crew ----------
@@ -2538,8 +2538,11 @@ try {
     ["reed","boss","THE STUDIO NEVER SLEEPS, baby! 🚀"]
   ];
   let warmUpDone = false;
+  try{ warmUpDone = sessionStorage.getItem("kshq_warmup_done") === "1" && !/[?&]warmup=1/.test(location.search); }catch(e){}
   function warmUp(t){
     if(warmUpDone) return;
+    warmUpDone = true;
+    try{ sessionStorage.setItem("kshq_warmup_done", "1"); }catch(e){}
     warmUpDone = true;
     const reed = charsById["reed"], boss = charsById["boss"];
     if(!reed || !boss || reed.resting || reed.state === "walk" || reed.pendingSeat) return;
